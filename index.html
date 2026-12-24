@@ -195,6 +195,10 @@
       <button class="btn" data-q="high">HIGH</button>
     </div>
 
+    <div class="row">
+      <button class="btn" id="btnToggleMobileHud">МОБИЛЬНЫЕ КНОПКИ: АВТО</button>
+    </div>
+
     <div class="hint">
       <b>WASD</b> — шаг • <b>Shift</b> — бег • <b>ЛКМ</b> — огонь • <b>ПКМ</b> — прицел<br>
       <b>R</b> — перезарядка • <b>F</b> — фонарик • <b>1 / 2</b> — пистолет / винтовка • <b>ESC</b> — меню
@@ -698,15 +702,22 @@ document.getElementById('btnJoin').onclick = () => {
   peer.on('error', e => { netStatus.textContent = 'Ошибка подключения: ' + e.type; });
 };
 
+
+document.getElementById('btnToggleMobileHud').onclick = (e) => {
+  state.forceMobileHud = !state.forceMobileHud;
+  e.currentTarget.textContent = state.forceMobileHud ? 'МОБИЛЬНЫЕ КНОПКИ: ВКЛ' : 'МОБИЛЬНЫЕ КНОПКИ: АВТО';
+  e.currentTarget.classList.toggle('active', state.forceMobileHud);
+  syncMobileHud();
+};
+
 document.getElementById('btnSolo').onclick = () => {
   state.mode = 'solo';
   startGame();
 };
 document.querySelectorAll('#qualityRow .btn').forEach(b => b.onclick = () => applyQuality(b.dataset.q));
 
-const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 function syncMobileHud() {
-  const show = isTouch && !state.inMenu;
+  const show = (isTouch || state.forceMobileHud) && !state.inMenu;
   document.getElementById('mobileHud').classList.toggle('active', show);
   document.getElementById('btnMobileMenu').classList.toggle('active', show);
 }
