@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GBX 27 LUXURY EDITION — ONLINE MULTIPLAYER</title>
+<title>GBX 27 LUXURY EDITION — REALISM &amp; ONLINE</title>
 <style>
   :root {
     --bg: #08090c;
@@ -60,19 +60,19 @@
   #bodycamOverlay { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
   #bodycamOverlay.active { display: block; }
   .bc-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 48%, rgba(0,0,0,0.38) 80%, rgba(0,0,0,0.82) 100%); }
-  .bc-chroma { position: absolute; inset: 0; box-shadow: inset 0 0 42px rgba(255, 24, 48, 0.14), inset 0 0 76px rgba(0, 165, 255, 0.12); border-radius: 26px; }
+  .bc-chroma { position: absolute; inset: 0; box-shadow: inset 0 0 40px rgba(255, 24, 48, 0.13), inset 0 0 72px rgba(0, 165, 255, 0.11); border-radius: 26px; }
   .bc-scan { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.015) 0, rgba(255,255,255,0.015) 1px, rgba(0,0,0,0.032) 2px, rgba(0,0,0,0.032) 4px); }
   #bcGrain {
-    position: absolute; inset: -10%; opacity: 0.05;
+    position: absolute; inset: -10%; opacity: 0.048;
     background-image: radial-gradient(rgba(255,255,255,0.75) 1px, transparent 0);
     background-size: 6px 6px; animation: grainShift 0.18s steps(3) infinite;
   }
   @keyframes grainShift { 0%{transform:translate(0,0)} 33%{transform:translate(-2px,2px)} 66%{transform:translate(2px,-1px)} 100%{transform:translate(0,0)} }
-  #bcExposureFlash { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,244,214,0.48), rgba(255,190,110,0.12)); opacity: 0; transition: opacity 0.045s linear; }
+  #bcExposureFlash { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,244,214,0.52), rgba(255,190,110,0.14)); opacity: 0; transition: opacity 0.05s linear; }
   .bc-hud {
     position: absolute; top: 52px; right: 14px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.45;
-    text-align: right; background: rgba(8, 9, 12, 0.54); border: 1px solid rgba(255,255,255,0.16);
+    text-align: right; background: rgba(8, 9, 12, 0.56); border: 1px solid rgba(255,255,255,0.16);
     padding: 6px 10px; border-radius: 7px; color: #f8fafc; text-shadow: 0 1px 4px #000;
   }
   .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red-bright); box-shadow: 0 0 9px var(--red-bright); margin-right: 5px; animation: blink 0.9s infinite; }
@@ -92,7 +92,7 @@
   #crosshair::after  { top: 12px; left: 4px; height: 2px; width: 18px; }
   #crosshair.hit::before, #crosshair.hit::after { background: var(--red-bright); transform: scale(1.32); }
 
-  /* Death / Respawn Banner */
+  /* Death Banner & Killfeed */
   #respawnBanner {
     position: fixed; inset: 0; z-index: 900; pointer-events: none;
     display: none; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
@@ -100,13 +100,12 @@
   }
   #respawnBanner.visible { display: flex; }
 
-  /* Killfeed (Top-Right below Bodycam HUD) */
   #killfeed {
     position: fixed; top: 112px; right: 14px; z-index: 950;
     display: flex; flex-direction: column; gap: 4px; align-items: flex-end; pointer-events: none;
   }
   .kf-item {
-    background: rgba(10, 11, 16, 0.82); border-right: 3px solid var(--red-bright);
+    background: rgba(10, 11, 16, 0.84); border-right: 3px solid var(--red-bright);
     padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
     color: #f8fafc; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
@@ -185,16 +184,17 @@
     color: #e5e7eb; display: inline-flex; align-items: center; gap: 5px;
   }
 
-  /* Room Banner (Quick Copy Link in-game for Host) */
+  /* Room Status Bar (Top-Left) */
   #roomQuickBar {
     position: fixed; top: 48px; left: 10px; z-index: 980;
-    background: rgba(12, 13, 18, 0.88); border: 1px solid var(--gold);
+    background: rgba(12, 13, 18, 0.88); border: 1px solid #22c55e;
     border-radius: 9px; padding: 5px 10px; display: none; align-items: center; gap: 8px;
     font-size: 12px; font-weight: 800;
   }
   #roomQuickBar.visible { display: flex; }
+  .net-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
 
-  /* Status HP Bar (Bottom-Left) */
+  /* HP Bar */
   #hpBarWrap {
     position: fixed; left: 14px; bottom: 56px; z-index: 950; pointer-events: none;
     width: 160px; background: rgba(8,9,12,0.8); border: 1px solid var(--border-red);
@@ -219,7 +219,7 @@
   }
   .drawer-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 
-  /* In-Game Chat Box */
+  /* Chat Box */
   #chatBox {
     position: fixed; left: 12px; bottom: 112px; width: min(340px, 88vw); z-index: 1500;
     background: rgba(8, 9, 12, 0.88); border: 1px solid var(--border-red);
@@ -230,7 +230,7 @@
   #chatForm { display: flex; border-top: 1px solid var(--border); }
   #chatInput { border: none; border-radius: 0; background: rgba(0,0,0,0.55); font-size: 12px; }
 
-  /* Bottom Weapon Hotbar */
+  /* Bottom Hotbar */
   #bottomBar {
     position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%);
     z-index: 1000; max-width: 98vw; display: none; pointer-events: none;
@@ -264,13 +264,14 @@
   .drive-right { position: fixed; right: 14px; bottom: 20px; display: flex; align-items: flex-end; gap: 8px; pointer-events: auto; }
   .drive-top { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; }
   .pedal {
-    width: 72px; height: 98px; border-radius: 14px; border: 2px solid var(--border-red);
-    background: rgba(18, 20, 28, 0.88); color: #fff; font-size: 12px; font-weight: 900;
+    width: 70px; height: 96px; border-radius: 14px; border: 2px solid var(--border-red);
+    background: rgba(18, 20, 28, 0.88); color: #fff; font-size: 11.5px; font-weight: 900;
     cursor: pointer; touch-action: manipulation;
   }
   .pedal.gas { background: linear-gradient(180deg, #16a34a, #14532d); border-color: #86efac; }
   .pedal.brake { height: 78px; background: linear-gradient(180deg, #dc2626, #7f1d1d); border-color: #fda4af; }
-  .pedal.steer { width: 72px; height: 70px; font-size: 18px; }
+  .pedal.drift { width: 62px; height: 68px; background: rgba(217, 119, 6, 0.86); border-color: #fde68a; font-size: 10px; }
+  .pedal.steer { width: 70px; height: 68px; font-size: 18px; }
 
   /* Android Touch Controls */
   #touchUI { position: fixed; inset: 0; z-index: 600; pointer-events: none; display: none; }
@@ -305,7 +306,6 @@
     touch-action: none;
   }
 
-  /* Toast */
   #toast {
     position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
     z-index: 4500; background: rgba(12, 13, 18, 0.96); border: 1px solid var(--red-bright);
@@ -319,8 +319,8 @@
 
 <div id="loadingScreen">
   <div class="spinner"></div>
-  <div style="font-weight:900;font-size:21px;letter-spacing:1px;">GBX 27 <span style="color:#ff1e38;">ONLINE MULTIPLAYER</span></div>
-  <div id="loadingStatus" style="font-size:13px;color:#9ca3af;">Загрузка 3D-движка и сетевого модуля...</div>
+  <div style="font-weight:900;font-size:21px;letter-spacing:1px;">GBX 27 <span style="color:#ff1e38;">REALISM &amp; ONLINE</span></div>
+  <div id="loadingStatus" style="font-size:13px;color:#9ca3af;">Загрузка Three.js и MQTT WebSocket...</div>
 </div>
 
 <div id="viewport"></div>
@@ -341,8 +341,8 @@
   <div id="bcExposureFlash"></div>
   <div class="bc-hud">
     <div><span class="rec-dot"></span>REC &nbsp; AXON BODY 4 // LIVE</div>
-    <div id="bcTime">2026-12-24 20:30:00.000</div>
-    <div>BAT 98% &nbsp; • &nbsp; <span id="bcFov">94°</span> WIDE</div>
+    <div id="bcTime">2026-12-24 21:00:00.000</div>
+    <div>BAT 98% &nbsp; • &nbsp; <span id="bcFov">92°</span> WIDE</div>
   </div>
 </div>
 
@@ -359,17 +359,15 @@
   <div class="modal-card">
     <div style="text-align:center;margin-bottom:10px;">
       <div style="font-size:24px;font-weight:900;letter-spacing:1px;">GBX 27 <span style="color:#ff1e38;">LUXURY EDITION</span></div>
-      <div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#d4af37;">ОНЛАЙН МУЛЬТИПЛЕЕР • BODYCAM • GORE</div>
+      <div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#d4af37;">REALISM • RAGDOLL 2.0 • MQTT ONLINE</div>
     </div>
 
     <div class="modal-scroll">
-      <!-- Auto-join invite banner if ?room=XXXX is in URL -->
       <div id="inviteBanner" class="box-section" style="display:none;border-color:#22c55e;background:rgba(22,163,74,0.16);">
-        <div style="font-size:12px;font-weight:900;color:#86efac;">🎉 ВАС ПРИГЛАСИЛИ В КОМНАТУ!</div>
+        <div style="font-size:12px;font-weight:900;color:#86efac;">🎉 ВАС ПРИГЛАСИЛИ В ОНЛАЙН-КОМНАТУ!</div>
         <button class="btn green lg" id="btnAutoJoinInvite">🔗 ВОЙТИ К ДРУГУ (КОД: ----)</button>
       </div>
 
-      <!-- Profile & Skin -->
       <div class="box-section">
         <div class="sec-label">👤 Профиль игрока</div>
         <input type="text" id="inpNick" maxlength="16" placeholder="Твой ник...">
@@ -377,37 +375,48 @@
           <button class="btn sm active" data-skin="soldier">🛡️ Спецназ</button>
           <button class="btn sm" data-skin="scientist">🧪 Учёный</button>
           <button class="btn sm" data-skin="civilian">👤 Гражданский</button>
-          <button class="btn sm" data-skin="worker">👷 Рабочий</button>
+          <button class="btn sm" data-skin="bandit">🔫 Боевик</button>
         </div>
       </div>
 
-      <!-- Map Selector -->
       <div class="box-section">
         <div class="sec-label">🗺 Карта</div>
         <div class="grid-3" id="mapSelector">
-          <button class="btn sm active" data-map="field">🌄 Солнечное поле</button>
+          <button class="btn sm active" data-map="field">🌄 Шоссе / Долина</button>
           <button class="btn sm" data-map="facility">🏭 Полигон Facility</button>
           <button class="btn sm" data-map="outpost">🌙 Ночной Аванпост</button>
         </div>
       </div>
 
-      <!-- Online Multiplayer Block -->
       <div class="box-section" style="border-color:var(--border-red);">
-        <div class="sec-label">🌐 ОНЛАЙН С ДРУЗЬЯМИ (P2P БЕЗ СЕРВЕРА)</div>
+        <div class="sec-label">🌐 ОНЛАЙН-МУЛЬТИПЛЕЕР (РАБОТАЕТ ЧЕРЕЗ ЛЮБОЙ WI-FI И 4G/5G)</div>
         <button class="btn primary lg" id="btnCreateRoom">👑 СОЗДАТЬ КОМНАТУ</button>
         <div style="display:flex;gap:6px;">
-          <input type="text" id="inpRoomCode" maxlength="6" placeholder="Код комнаты (напр. 4829)" style="text-transform:uppercase;letter-spacing:2px;text-align:center;">
-          <button class="btn gold" id="btnJoinRoom">🔗 ВОЙТИ</button>
+          <input type="text" id="inpRoomCode" maxlength="6" placeholder="Код (напр. 4829)" style="text-transform:uppercase;letter-spacing:2px;text-align:center;">
+          <button class="btn gold" id="btnJoinRoom">🔗 ВОЙТИ ПО КОДУ</button>
         </div>
-        <div id="netStatusMenu" style="font-size:11.5px;font-weight:700;color:#9ca3af;text-align:center;">Статус сети: готов к подключению</div>
+        <div id="netStatusMenu" style="font-size:11.5px;font-weight:700;color:#9ca3af;text-align:center;">Готов к подключению (MQTT WebSocket)</div>
       </div>
 
       <button class="btn lg" id="btnSoloPlay">▶ ОДИНОЧНАЯ ИГРА</button>
+
+      <div class="box-section">
+        <div class="sec-label">⚙ Быстрые настройки графики и FPS</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="seg-group" id="fpsSelector">
+            <button class="btn sm" data-fps="30">30 FPS</button>
+            <button class="btn sm active" data-fps="60">60 FPS</button>
+            <button class="btn sm" data-fps="90">90 FPS</button>
+            <button class="btn sm" data-fps="120">120 FPS</button>
+          </div>
+          <button class="btn sm active" id="btnShadowsMenu">Тени: ВКЛ</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ROOM MODAL (👥 КОМНАТА) -->
+<!-- ROOM MODAL -->
 <div id="roomModal" class="overlay hidden">
   <div class="modal-card" style="max-width:460px;">
     <div class="modal-head">
@@ -430,7 +439,7 @@
           <button class="btn sm active" id="btnTogglePvp">PvP: ВКЛ</button>
         </div>
         <div class="grid-3" id="hostMapSwitch">
-          <button class="btn sm" data-hm="field">🌄 Поле</button>
+          <button class="btn sm" data-hm="field">🌄 Шоссе</button>
           <button class="btn sm" data-hm="facility">🏭 Facility</button>
           <button class="btn sm" data-hm="outpost">🌙 Аванпост</button>
         </div>
@@ -454,8 +463,9 @@
   <span class="pill" id="hudStats">60 FPS • Соло</span>
 </div>
 
-<!-- QUICK ROOM CODE BAR (shown when Hosting) -->
+<!-- QUICK ROOM STATUS BAR -->
 <div id="roomQuickBar" class="hud">
+  <span class="net-dot"></span>
   <span>КОД: <b id="quickCode" style="color:#d4af37;">----</b></span>
   <button class="btn sm gold" id="btnQuickCopy">📋 ССЫЛКА</button>
 </div>
@@ -477,24 +487,25 @@
   <div class="drawer-body">
     <div class="sec-label">ПЕРСОНАЖИ (NPC)</div>
     <div class="grid-2">
-      <button class="btn sm primary" id="spScientist">🧪 Учёный</button>
+      <button class="btn sm primary" id="spScientist">🧪 Учёный (белый халат)</button>
       <button class="btn sm" id="spSoldier">🛡️ Спецназ</button>
       <button class="btn sm" id="spCivilian">👤 Гражданский</button>
-      <button class="btn sm" id="spWorker">👷 Рабочий</button>
+      <button class="btn sm" id="spBandit">🔫 Боевик</button>
     </div>
     <div class="sec-label" style="margin-top:4px;">ОБЪЕКТЫ И ТРАНСПОРТ</div>
     <div class="grid-2">
       <button class="btn sm" id="spBarrel">🛢 Бочка ТНТ</button>
-      <button class="btn sm gold" id="spCar">🚗 Машина</button>
-      <button class="btn sm" id="spClean" style="grid-column:span 2;">🧹 Очистить кровь и трупы</button>
+      <button class="btn sm gold" id="spSuv">🚙 Внедорожник</button>
+      <button class="btn sm gold" id="spSedan">🏎 Спорт-Седан</button>
+      <button class="btn sm" id="spClean">🧹 Очистить</button>
     </div>
   </div>
 </div>
 
-<!-- IN-GAME CHAT -->
+<!-- CHAT BOX -->
 <div id="chatBox" class="hud">
   <div id="chatLog">
-    <div style="color:#d4af37;">[Система] Добро пожаловать в GBX 27 Online!</div>
+    <div style="color:#d4af37;">[Система] GBX 27 Realism &amp; Online готов!</div>
   </div>
   <form id="chatForm">
     <input type="text" id="chatInput" maxlength="120" placeholder="Написать в чат..." autocomplete="off">
@@ -518,8 +529,9 @@
     <button class="pedal steer" id="btnSteerR">▶</button>
   </div>
   <div class="drive-right">
-    <button class="pedal brake" id="btnBrake">ТОРМОЗ</button>
-    <button class="pedal gas" id="btnGas">ГАЗ</button>
+    <button class="pedal drift" id="btnDrift">РУЧНИК<br>ДРИФТ</button>
+    <button class="pedal brake" id="btnBrake">ТОРМОЗ<br>НАЗАД</button>
+    <button class="pedal gas" id="btnGas">▲<br>ГАЗ</button>
   </div>
 </div>
 
@@ -548,7 +560,7 @@
   'use strict';
 
   // =========================================================================
-  // 1. MULTI-CDN LOADER (Three.js r128 + PeerJS 1.5.4)
+  // 1. MULTI-CDN LOADER (Three.js r128 + MQTT.js over WebSockets)
   // =========================================================================
   const loadEl = document.getElementById('loadingStatus');
   function loadScript(src) {
@@ -558,7 +570,7 @@
       document.head.appendChild(s);
     });
   }
-  async function loadWithFallback(urls, checkFn, label) {
+  async function loadFallback(urls, checkFn, label) {
     for (let i = 0; i < urls.length; i++) {
       if (checkFn()) return true;
       try { loadEl.textContent = `Загрузка ${label} (${i + 1}/${urls.length})...`; await loadScript(urls[i]); } catch (_) {}
@@ -566,22 +578,22 @@
     return checkFn();
   }
   async function boot() {
-    const ok3 = await loadWithFallback([
+    const ok3 = await loadFallback([
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
       'https://unpkg.com/three@0.128.0/build/three.min.js'
     ], () => !!window.THREE, 'Three.js');
     if (!ok3) { loadEl.innerHTML = 'Ошибка загрузки Three.js.<br>Проверь интернет и обнови страницу.'; return; }
 
-    await loadWithFallback([
-      'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
-      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
-    ], () => !!window.Peer, 'PeerJS');
+    await loadFallback([
+      'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
+      'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'
+    ], () => !!window.mqtt, 'MQTT');
 
     document.getElementById('loadingScreen').style.display = 'none';
-    startGame();
+    initGame();
   }
 
-  function startGame() {
+  function initGame() {
     // =======================================================================
     // CONFIG & STATE
     // =======================================================================
@@ -589,9 +601,11 @@
       { id: 0, name: '1. Glock 19' },
       { id: 1, name: '2. Deagle .50' },
       { id: 2, name: '3. M870 Дробовик' },
-      { id: 3, name: '4. M4A1 Автомат' },
+      { id: 3, name: '4. АК-47' },
       { id: 4, name: '5. Barrett .50' },
-      { id: 5, name: '6. PhysGun' }
+      { id: 5, name: '6. РПГ-7' },
+      { id: 6, name: '7. Граната' },
+      { id: 7, name: '8. PhysGun' }
     ];
 
     const savedNick = localStorage.getItem('gbx27_nick') || ('Игрок_' + Math.floor(100 + Math.random() * 899));
@@ -607,24 +621,24 @@
       ads: false,
       sprintToggle: false,
       chatOpen: false,
+      fpsCap: 60,
+      shadows: true,
       touchOn: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
       shake: 0,
       pvp: true,
-      // Network state
+      // MQTT Online state
       netRole: 'solo', // solo | host | client
       roomCode: '',
-      myId: 'local_' + Math.random().toString(36).slice(2, 7),
-      ping: 0
+      myId: 'p_' + Math.random().toString(36).slice(2, 8)
     };
 
-    const drive = { gas: false, brake: false, left: false, right: false };
+    const drive = { gas: false, brake: false, left: false, right: false, drift: false };
 
     let toastT = null;
     function showToast(msg) {
       const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
       clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200);
     }
-
     function copyText(txt) {
       const ta = document.createElement('textarea');
       ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -633,31 +647,21 @@
       document.body.removeChild(ta);
       showToast('📋 Ссылка скопирована! Отправь друзьям');
     }
-
+    function escHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
     function addChatLine(author, text, color = '#f3f4f6') {
       const log = document.getElementById('chatLog');
-      const div = document.createElement('div');
-      div.style.color = color;
+      const div = document.createElement('div'); div.style.color = color;
       div.innerHTML = author ? `<b style="color:#ff4d6d;">${escHtml(author)}:</b> ${escHtml(text)}` : escHtml(text);
-      log.appendChild(div);
-      log.scrollTop = log.scrollHeight;
+      log.appendChild(div); log.scrollTop = log.scrollHeight;
     }
-
     function addKillfeed(text) {
       const kf = document.getElementById('killfeed');
-      const el = document.createElement('div');
-      el.className = 'kf-item';
-      el.textContent = text;
-      kf.appendChild(el);
-      setTimeout(() => el.remove(), 5000);
-    }
-
-    function escHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const el = document.createElement('div'); el.className = 'kf-item'; el.textContent = text;
+      kf.appendChild(el); setTimeout(() => el.remove(), 5000);
     }
 
     // =======================================================================
-    // 2. PROCEDURAL WEB AUDIO ENGINE (With Distance Attenuation)
+    // 2. PROCEDURAL WEB AUDIO (Multi-layer Explosion, Formant Screams, Engine)
     // =======================================================================
     let actx = null, engOsc = null, engGain = null;
     function initAudio() {
@@ -673,7 +677,6 @@
         }
       } catch (_) {}
     }
-
     function noise(dur, vol, freq) {
       if (!actx || vol <= 0.01) return;
       try {
@@ -683,23 +686,20 @@
         for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * 0.34));
         const src = actx.createBufferSource(); src.buffer = buf;
         const flt = actx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = Math.max(80, freq);
-        const g = actx.createGain(); g.gain.value = Math.min(0.85, vol);
+        const g = actx.createGain(); g.gain.value = Math.min(0.9, vol);
         src.connect(flt); flt.connect(g); g.connect(actx.destination); src.start();
       } catch (_) {}
     }
-
     function sfx(type, vol = 0.4, worldPos = null) {
       initAudio(); if (!actx) return;
       let att = 1.0;
-      if (worldPos) {
-        const d = worldPos.distanceTo(camera.position);
-        att = Math.max(0.05, 1 - d / 55);
-      }
+      if (worldPos) att = Math.max(0.06, 1 - worldPos.distanceTo(camera.position) / 60);
       const v = vol * att, now = actx.currentTime;
       if (v <= 0.015) return;
       try {
         if (type === 'step') noise(0.04, v * 0.3, 310);
         else if (type === 'thud') noise(0.11, v * 0.5, 220);
+        else if (type === 'carhit') { noise(0.22, v * 0.9, 340); noise(0.1, v * 0.65, 1400); }
         else if (type === 'flesh') noise(0.085, v * 0.58, 580);
         else if (type === 'pump') noise(0.08, v * 0.42, 1750);
         else if (type === 'horn') {
@@ -718,38 +718,41 @@
           g.gain.setValueAtTime(v * 0.52, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
           o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + dur);
         } else if (type === 'boom') {
-          noise(0.62, v, 280);
+          // Multi-layer cinematic explosion: sub-bass punch + mid roar + debris crackle
+          noise(0.95, v * 0.95, 240);
+          noise(0.32, v * 0.65, 1600);
           const o = actx.createOscillator(), g = actx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(95, now); o.frequency.exponentialRampToValueAtTime(16, now + 0.54);
-          g.gain.setValueAtTime(v * 0.9, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
-          o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + 0.58);
+          o.type = 'sine'; o.frequency.setValueAtTime(105, now); o.frequency.exponentialRampToValueAtTime(14, now + 0.72);
+          g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + 0.76);
         }
       } catch (_) {}
     }
-
-    function playPainVoice(pitch = 1.0, heavy = false) {
+    function playPainVoice(pitch = 1.0, mode = 'hit') {
       initAudio(); if (!actx) return;
-      const now = actx.currentTime, dur = heavy ? 0.5 : 0.22, base = (heavy ? 220 : 185) * pitch;
+      const now = actx.currentTime;
+      const dur = mode === 'scream' ? 0.56 : mode === 'groan' ? 0.42 : 0.24;
+      const base = (mode === 'scream' ? 225 : mode === 'groan' ? 135 : 190) * pitch;
       try {
         const o = actx.createOscillator(), f1 = actx.createBiquadFilter(), g = actx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(base * 1.2, now); o.frequency.exponentialRampToValueAtTime(base * 0.62, now + dur);
-        f1.type = 'bandpass'; f1.frequency.value = 800; f1.Q.value = 3.2;
-        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.28, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(base * 1.24, now); o.frequency.exponentialRampToValueAtTime(base * 0.62, now + dur);
+        f1.type = 'bandpass'; f1.frequency.value = mode === 'groan' ? 540 : 820; f1.Q.value = 3.2;
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(mode === 'scream' ? 0.34 : 0.24, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         o.connect(f1); f1.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + dur + 0.02);
       } catch (_) {}
     }
 
     // =======================================================================
-    // 3. THREE.JS SCENE, LIGHTING & SKY
+    // 3. THREE.JS SCENE, LIGHTING & SKY DOME
     // =======================================================================
     const viewport = document.getElementById('viewport');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9dc2df);
-    scene.fog = new THREE.FogExp2(0x9dc2df, 0.004);
+    scene.fog = new THREE.FogExp2(0x9dc2df, 0.0038);
 
-    const camera = new THREE.PerspectiveCamera(94, Math.max(320, window.innerWidth) / Math.max(240, window.innerHeight), 0.05, 260);
-    camera.up.set(0, 1, 0);
-    camera.rotation.order = 'YXZ';
+    const camera = new THREE.PerspectiveCamera(92, Math.max(320, window.innerWidth) / Math.max(240, window.innerHeight), 0.05, 260);
+    camera.up.set(0, 1, 0); camera.rotation.order = 'YXZ';
     scene.add(camera);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -769,12 +772,11 @@
 
     const hemiLight = new THREE.HemisphereLight(0xd6ecff, 0x524c44, 0.92);
     scene.add(hemiLight);
-    const sunLight = new THREE.DirectionalLight(0xfff0d2, 1.4);
-    sunLight.position.set(42, 62, 36);
-    sunLight.castShadow = true;
+    const sunLight = new THREE.DirectionalLight(0xfff0d2, 1.42);
+    sunLight.position.set(42, 62, 36); sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 160;
-    const sc = 52;
+    const sc = 54;
     sunLight.shadow.camera.left = -sc; sunLight.shadow.camera.right = sc;
     sunLight.shadow.camera.top = sc; sunLight.shadow.camera.bottom = -sc;
     sunLight.shadow.bias = -0.0005;
@@ -785,24 +787,25 @@
     camera.add(flashLight);
 
     // =======================================================================
-    // 4. DYNAMIC PER-CHARACTER CLOTHING BLOOD CANVASTEXTURE
+    // 4. BLOOD STRICTLY FROM BODY: WoundEmitter + Dynamic Clothing CanvasTexture
     // =======================================================================
     const activeClothDrips = [];
+    const activeWounds = []; // { mesh, localPos, life, dropCd, dirLocal }
 
     function createClothTexture(kind, partType) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const g = c.getContext('2d');
       let base = '#3b4a5e';
-      if (partType === 'pants') base = kind === 'soldier' ? '#2c362a' : kind === 'worker' ? '#272a30' : '#243247';
-      else if (partType === 'head') base = kind === 'soldier' ? '#d49e78' : kind === 'worker' ? '#c8926b' : '#e4ba96';
+      if (partType === 'pants') base = kind === 'soldier' ? '#2c362a' : kind === 'bandit' ? '#242428' : '#243247';
+      else if (partType === 'head') base = kind === 'soldier' ? '#d49e78' : '#e4ba96';
       else {
         if (kind === 'scientist') base = '#edf2f7';
         else if (kind === 'soldier') base = '#384635';
-        else if (kind === 'worker') base = '#eab308';
+        else if (kind === 'bandit') base = '#7f1d1d';
         else base = '#475569';
       }
       g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 450; i++) {
+      for (let i = 0; i < 420; i++) {
         g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.045)';
         g.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
       }
@@ -812,16 +815,13 @@
         if (kind === 'scientist') {
           g.fillStyle = '#0284c7'; g.fillRect(168, 62, 30, 18);
           g.strokeStyle = '#94a3b8'; g.lineWidth = 2; g.strokeRect(44, 150, 52, 58); g.strokeRect(160, 150, 52, 58);
-        } else if (kind === 'worker') {
-          g.fillStyle = '#e2e8f0'; g.fillRect(0, 140, 256, 22); g.fillRect(0, 200, 256, 18);
         }
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.encoding = THREE.sRGBEncoding;
+      const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
       return { canvas: c, ctx: g, tex };
     }
 
-    function registerClothBlood(pack, u = 0.5, v = 0.5, worldPos = null) {
+    function paintClothBlood(pack, u = 0.5, v = 0.5) {
       if (!pack) return;
       const g = pack.ctx;
       const px = Math.max(10, Math.min(246, u * 256));
@@ -838,11 +838,26 @@
       for (let i = 0; i < 5; i++) {
         rivulets.push({ x: px + (Math.random() - 0.5) * 14, y: py + 2, len: 0, maxLen: 60 + Math.random() * 130, spd: 15 + Math.random() * 16, w: 2.2 + Math.random() * 2.2, drift: (Math.random() - 0.5) * 0.6 });
       }
-      activeClothDrips.push({ pack, px, py, soakR: 12, maxSoakR: 28, rivulets, worldPos: worldPos ? worldPos.clone() : null, dropCd: 0.5, life: 6.0 });
+      activeClothDrips.push({ pack, px, py, soakR: 12, maxSoakR: 28, rivulets, life: 6.2 });
+    }
+
+    // Attach a live WoundEmitter strictly to the exact local point on the struck body mesh!
+    function attachWoundEmitter(hitMesh, worldHitPt, hitNormalOrDir) {
+      if (!hitMesh) return;
+      hitMesh.updateMatrixWorld(true);
+      const localPos = hitMesh.worldToLocal(worldHitPt.clone());
+      activeWounds.push({
+        mesh: hitMesh,
+        localPos,
+        outDir: hitNormalOrDir.clone().normalize(),
+        life: 6.5,
+        dropCd: 0.06
+      });
     }
 
     let clothAccum = 0;
-    function updateClothDrips(dt) {
+    function updateBloodSystems(dt) {
+      // 1. Dynamic CanvasTexture rivulets on clothing
       clothAccum += dt;
       const upload = clothAccum >= 1 / 24;
       if (upload) clothAccum = 0;
@@ -863,17 +878,168 @@
             g.lineCap = 'round'; g.beginPath(); g.moveTo(ox, oy); g.lineTo(r.x, r.y); g.stroke();
           }
         }
-        if (d.worldPos) {
-          d.dropCd -= dt;
-          if (d.dropCd <= 0) { d.dropCd = 0.7; bloodPool.spawn(d.worldPos, new THREE.Vector3(0, -1.2, 0), 1.0, 0.8); }
-        }
         if (upload) d.pack.tex.needsUpdate = true;
         if (d.life <= 0) { d.pack.tex.needsUpdate = true; activeClothDrips.splice(i, 1); }
+      }
+
+      // 2. Active WoundEmitters: spawn drops STRICTLY from woundMesh.localToWorld(localPos)!
+      for (let i = activeWounds.length - 1; i >= 0; i--) {
+        const w = activeWounds[i];
+        w.life -= dt; w.dropCd -= dt;
+        if (w.life <= 0 || !w.mesh.visible) { activeWounds.splice(i, 1); continue; }
+        if (w.dropCd <= 0) {
+          w.dropCd = w.life > 5.0 ? 0.09 : 0.28;
+          const wp = w.localPos.clone();
+          w.mesh.localToWorld(wp);
+          const v = w.life > 5.0
+            ? new THREE.Vector3(w.outDir.x * 1.4 + (Math.random() - 0.5) * 0.6, 0.4 + Math.random() * 0.5, w.outDir.z * 1.4 + (Math.random() - 0.5) * 0.6)
+            : new THREE.Vector3((Math.random() - 0.5) * 0.25, -0.8, (Math.random() - 0.5) * 0.25);
+          bloodPool.spawn(wp, v, 1.1, 0.75);
+        }
       }
     }
 
     // =======================================================================
-    // 5. 6 3D WEAPONS (STRICT: (0,0,0)=GRIP, -Z=BARREL, +Y=UP) + 1P HANDS
+    // 5. POOLED EFFECTS & HIGH-DETAIL MULTI-LAYER 3D EXPLOSION
+    // =======================================================================
+    function makePool(maxN, makeFn) {
+      const items = [];
+      for (let i = 0; i < maxN; i++) {
+        const m = makeFn(); m.visible = false; m.frustumCulled = false; scene.add(m);
+        items.push({ mesh: m, active: false, life: 0, maxLife: 1, vel: new THREE.Vector3(), rot: new THREE.Vector3() });
+      }
+      let idx = 0;
+      return {
+        items,
+        spawn(pos, vel, life, scale = 1, col = null) {
+          const it = items[idx]; idx = (idx + 1) % maxN;
+          it.active = true; it.life = life; it.maxLife = life; it.mesh.visible = true;
+          it.mesh.position.copy(pos); it.mesh.scale.setScalar(scale); it.vel.copy(vel);
+          it.rot.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
+          if (col !== null && it.mesh.material && it.mesh.material.color) it.mesh.material.color.setHex(col);
+          if (it.mesh.material && it.mesh.material.opacity !== undefined) it.mesh.material.opacity = 0.9;
+          return it;
+        },
+        clear() { items.forEach(i => { i.active = false; i.mesh.visible = false; }); }
+      };
+    }
+
+    const bloodPool = makePool(220, () => new THREE.Mesh(new THREE.SphereGeometry(0.036, 5, 5), new THREE.MeshBasicMaterial({ color: 0xb91c1c })));
+    const puddlePool = makePool(180, () => {
+      const m = new THREE.Mesh(new THREE.CircleGeometry(1, 12), new THREE.MeshStandardMaterial({ color: 0x7a0c12, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.9, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; return m;
+    });
+    const firePool = makePool(90, () => new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff8800, transparent: true, opacity: 0.9 })));
+    const smokePool = makePool(90, () => new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), new THREE.MeshStandardMaterial({ color: 0x26282c, roughness: 1, transparent: true, opacity: 0.72 })));
+    const sparkPool = makePool(120, () => new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.16), new THREE.MeshBasicMaterial({ color: 0xffd166 })));
+    const scorchPool = makePool(30, () => {
+      const m = new THREE.Mesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0x0b0b0d, transparent: true, opacity: 0.85, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; return m;
+    });
+    const shockRings = [];
+    const expLights = [];
+    const tracers = [];
+    const rockets = [];
+    const grenades = [];
+
+    function spawnBloodSpray(origin, dir, count) {
+      for (let i = 0; i < count; i++) {
+        bloodPool.spawn(origin, new THREE.Vector3(dir.x * 4.8 + (Math.random() - 0.5) * 3.8, dir.y * 2.8 + Math.random() * 2.4, dir.z * 4.8 + (Math.random() - 0.5) * 3.8), 1.3 + Math.random(), 0.7 + Math.random() * 0.8);
+      }
+    }
+    function spawnPuddle(x, z, r) { return puddlePool.spawn(new THREE.Vector3(x, 0.018 + Math.random() * 0.008, z), new THREE.Vector3(), 999, r); }
+    function spawnTracer(p1, p2, col = 0xfde047) {
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), new THREE.LineBasicMaterial({ color: col }));
+      scene.add(line); tracers.push({ line, life: 0.065 });
+    }
+
+    // CINEMATIC MULTI-LAYER 3D EXPLOSION + EXACT ~2M KNOCKBACK (NO HEAD EXPLOSION!)
+    function createExplosion(center, radius = 9.0, dmg = 165, fromNet = false) {
+      sfx('boom', 0.92, center);
+      S.shake = Math.min(0.75, S.shake + 0.45);
+      if (S.camMode === '1p' && !S.inMenu) {
+        const bf = document.getElementById('bcExposureFlash');
+        bf.style.opacity = '0.72'; setTimeout(() => bf.style.opacity = '0', 80);
+      }
+
+      // a) Blinding core flash + dynamic flickering PointLight
+      firePool.spawn(center.clone().setY(center.y + 0.6), new THREE.Vector3(0, 0.5, 0), 0.22, 2.2, 0xfff8d6);
+      const pl = new THREE.PointLight(0xff8c22, 6.5, 28);
+      pl.position.copy(center).setY(center.y + 1.5);
+      scene.add(pl); expLights.push({ light: pl, life: 0.65, maxLife: 0.65 });
+
+      // b) Expanding ground shockwave ring
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.4, 0.85, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffd89b, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(center.x, 0.08, center.z);
+      scene.add(ring);
+      shockRings.push({ mesh: ring, life: 0.45, maxLife: 0.45, maxScale: radius * 1.15 });
+
+      // c) Volumetric multi-sphere fireball (yellow -> orange -> deep red)
+      const fCols = [0xffe066, 0xff7b00, 0xd93800];
+      for (let i = 0; i < 16; i++) {
+        const a = Math.random() * 6.28, r = Math.random() * 1.4;
+        firePool.spawn(
+          new THREE.Vector3(center.x + Math.cos(a) * r, center.y + 0.5 + Math.random() * 1.2, center.z + Math.sin(a) * r),
+          new THREE.Vector3(Math.cos(a) * (2 + Math.random() * 3), 2.5 + Math.random() * 4.5, Math.sin(a) * (2 + Math.random() * 3)),
+          0.45 + Math.random() * 0.4, 0.9 + Math.random() * 1.3, fCols[i % 3]
+        );
+      }
+
+      // d) Thick rising black-gray smoke mushroom/plume
+      for (let i = 0; i < 18; i++) {
+        const a = Math.random() * 6.28, r = Math.random() * 1.8;
+        smokePool.spawn(
+          new THREE.Vector3(center.x + Math.cos(a) * r, center.y + 0.6 + Math.random() * 1.4, center.z + Math.sin(a) * r),
+          new THREE.Vector3(Math.cos(a) * (1.2 + Math.random() * 2), 3.2 + Math.random() * 4.0, Math.sin(a) * (1.2 + Math.random() * 2)),
+          1.8 + Math.random() * 1.4, 1.0 + Math.random() * 1.4, i % 2 === 0 ? 0x222428 : 0x3b3e45
+        );
+      }
+
+      // e) Dozens of glowing sparks & bouncing burning debris
+      for (let i = 0; i < 32; i++) {
+        const a = Math.random() * 6.28, sp = 5 + Math.random() * 11;
+        sparkPool.spawn(
+          center.clone().setY(center.y + 0.5),
+          new THREE.Vector3(Math.cos(a) * sp, 4 + Math.random() * 9, Math.sin(a) * sp),
+          0.9 + Math.random() * 0.9, 0.8 + Math.random() * 0.8, i % 3 === 0 ? 0xff5500 : 0xffd166
+        );
+      }
+
+      // f) Persistent black charred scorch mark on ground
+      scorchPool.spawn(new THREE.Vector3(center.x, 0.025, center.z), new THREE.Vector3(), 999, radius * 0.36);
+
+      // Chain-detonate nearby TNT barrels
+      barrels.forEach(b => {
+        if (!b.dead && b.mesh.position.distanceTo(center) < radius * 0.85) {
+          b.dead = true; scene.remove(b.mesh);
+          setTimeout(() => createExplosion(b.mesh.position.clone(), 9.0, 165, true), 110);
+        }
+      });
+
+      // EXACT ~2 METER KNOCKBACK ON NPCs (HEAD STAYS INTACT!)
+      npcs.forEach(n => {
+        const p = n.ragdoll ? n.ragdoll.nodes[2].pos : n.pos.clone().setY(1);
+        const d = p.distanceTo(center);
+        if (d < radius) {
+          const away = p.clone().sub(center).setY(0);
+          if (away.lengthSq() < 0.01) away.set(1, 0, 0);
+          away.normalize();
+          const f = Math.max(0.45, 1 - d / radius);
+          // Calibrated impulse for ~1.8–2.3m flight + tumble (head NEVER explodes!)
+          const blastVel = new THREE.Vector3(away.x * 3.8 * f, 4.6 * f, away.z * 3.8 * f);
+          n.hitByExplosion(dmg * f, blastVel);
+        }
+      });
+
+      if (!fromNet && S.netRole !== 'solo') sendNet({ t: 'boom', x: center.x, y: center.y, z: center.z });
+    }
+
+    // =======================================================================
+    // 6. 8 3D WEAPONS (BARREL -Z) + 1P GLOVED HANDS
     // =======================================================================
     function createWeaponModel(wId) {
       const group = new THREE.Group(), anim = {};
@@ -907,15 +1073,15 @@
         cyl(0.017, 0.017, 0.56, mDark, 0, 0.052, -0.40);
         anim.pump = box(0.058, 0.058, 0.20, mWood, 0, 0.050, -0.34);
         muzzleLocal.set(0, 0.088, -0.78); leftHandPos.set(-0.015, 0.03, -0.34);
-      } else if (wId === 3) { // M4A1
-        box(0.038, 0.11, 0.055, mDark, 0, -0.01, 0, 0.24);
+      } else if (wId === 3) { // AK-47
+        box(0.038, 0.11, 0.055, mWood, 0, -0.01, 0, 0.24);
         box(0.050, 0.082, 0.26, mDark, 0, 0.072, -0.07);
         anim.bolt = box(0.018, 0.018, 0.075, mSteel, 0.03, 0.085, -0.08);
-        box(0.046, 0.095, 0.24, mDark, 0, 0.055, 0.16);
-        box(0.054, 0.058, 0.26, mDark, 0, 0.078, -0.32);
-        cyl(0.015, 0.015, 0.34, mDark, 0, 0.082, -0.56);
-        box(0.036, 0.17, 0.064, mDark, 0, -0.035, -0.14, -0.25);
-        muzzleLocal.set(0, 0.082, -0.74); leftHandPos.set(-0.02, 0.045, -0.32);
+        box(0.046, 0.095, 0.24, mWood, 0, 0.055, 0.16);
+        box(0.054, 0.058, 0.22, mWood, 0, 0.078, -0.30);
+        cyl(0.015, 0.015, 0.36, mDark, 0, 0.082, -0.56);
+        box(0.036, 0.17, 0.064, mDark, 0, -0.035, -0.14, -0.28);
+        muzzleLocal.set(0, 0.082, -0.74); leftHandPos.set(-0.02, 0.045, -0.30);
       } else if (wId === 4) { // Barrett .50
         box(0.04, 0.11, 0.058, mDark, 0, -0.01, 0, 0.22);
         box(0.058, 0.09, 0.36, mOlive, 0, 0.075, -0.10);
@@ -923,11 +1089,20 @@
         cyl(0.018, 0.022, 0.82, mDark, 0, 0.088, -0.62);
         cyl(0.028, 0.024, 0.34, mDark, 0, 0.155, -0.12);
         muzzleLocal.set(0, 0.088, -1.06); leftHandPos.set(-0.02, 0.04, -0.34);
+      } else if (wId === 5) { // RPG-7
+        cyl(0.044, 0.044, 0.96, mOlive, 0, 0.075, -0.14);
+        cyl(0.062, 0.044, 0.18, mDark, 0, 0.075, 0.42);
+        box(0.04, 0.11, 0.055, mDark, 0, -0.01, 0, 0.2);
+        const wh = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.26, 10), mOlive); wh.rotation.x = -Math.PI / 2; wh.position.set(0, 0.075, -0.74); group.add(wh);
+        muzzleLocal.set(0, 0.075, -0.86); leftHandPos.set(-0.03, 0.02, -0.22);
+      } else if (wId === 6) { // Frag Grenade
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), mOlive); body.scale.set(0.85, 1.15, 0.85); body.position.set(0, 0.03, -0.04); group.add(body);
+        box(0.024, 0.032, 0.024, mSteel, 0, 0.10, -0.04);
+        muzzleLocal.set(0, 0.05, -0.22); leftHandPos.set(-0.18, -0.12, 0.08);
       } else { // PhysGun
         box(0.042, 0.11, 0.06, mDark, 0, -0.01, 0, 0.22);
         cyl(0.062, 0.072, 0.36, mDark, 0, 0.075, -0.14);
-        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), mCyan);
-        core.position.set(0, 0.075, -0.36); group.add(core); anim.core = core;
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), mCyan); core.position.set(0, 0.075, -0.36); group.add(core); anim.core = core;
         muzzleLocal.set(0, 0.075, -0.50); leftHandPos.set(-0.035, 0.03, -0.22);
       }
       return { group, muzzleLocal, anim, leftHandPos };
@@ -946,32 +1121,32 @@
     }
 
     // =======================================================================
-    // 6. ANATOMICAL HUMANOID RIG + 17-NODE RAGDOLL 2.0 + REMOTE PLAYERS
+    // 7. ANATOMICAL HUMANOID + 2-BONE ARM IK (CLUTCHING WOUND) + 17-NODE RAGDOLL
     // =======================================================================
     const npcs = [], aliveHitMeshes = [], ragdollHitMeshes = [];
-    const remotePlayers = new Map(); // peerId -> RemotePlayer
+    const remotePlayers = new Map();
     const barrels = [], barrelHitMeshes = [];
     const cars = [];
-    const worldColliders = [];
 
-    function createNameTagSprite(name, hp = 100) {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-      const g = c.getContext('2d');
-      const tex = new THREE.CanvasTexture(c);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-      sp.scale.set(1.8, 0.45, 1);
-      sp.position.set(0, 2.15, 0);
-      function redraw(newHp) {
-        g.clearRect(0, 0, 256, 64);
-        g.fillStyle = 'rgba(8,9,12,0.72)'; g.fillRect(18, 6, 220, 48);
-        g.font = 'bold 22px Inter, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff';
-        g.fillText(name, 128, 30);
-        g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(34, 40, 188, 8);
-        g.fillStyle = newHp > 40 ? '#22c55e' : '#ef4444'; g.fillRect(34, 40, 188 * Math.max(0, newHp / 100), 8);
-        tex.needsUpdate = true;
-      }
-      redraw(hp);
-      return { sprite: sp, redraw };
+    // Analytical 2-Bone IK: aims arm (shoulder -> elbow -> hand) directly to targetPos in spine-local space!
+    function solveArmIK(arm, targetInSpine, isLeft) {
+      const S = arm.shoulder.position;
+      const L1 = 0.28, L2 = 0.26;
+      const toT = new THREE.Vector3().subVectors(targetInSpine, S);
+      const d = Math.max(0.08, Math.min(L1 + L2 - 0.01, toT.length()));
+
+      // Law of cosines for elbow bend
+      const cosBeta = Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)));
+      const elbowBend = Math.PI - Math.acos(cosBeta);
+
+      // Shoulder direction to target + natural outward elbow offset
+      const dir = toT.clone().normalize();
+      const side = isLeft ? -1 : 1;
+      const pitch = Math.atan2(dir.z, -dir.y);
+      const roll = Math.asin(Math.max(-0.95, Math.min(0.95, dir.x)));
+
+      arm.shoulder.rotation.set(-pitch - elbowBend * 0.38, side * -0.25, roll + side * 0.22);
+      arm.elbow.rotation.set(-elbowBend * 0.92, 0, 0);
     }
 
     function createHumanRig(kind) {
@@ -1003,9 +1178,6 @@
       if (kind === 'soldier') {
         const hlm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10, 0, 6.28, 0, Math.PI * 0.62), new THREE.MeshStandardMaterial({ color: 0x263024, roughness: 0.55, side: THREE.DoubleSide }));
         hlm.scale.set(0.96, 1.12, 1.06); hlm.position.set(0, 0.138, -0.005); head.add(hlm);
-      } else if (kind === 'worker') {
-        const hh = new THREE.Mesh(new THREE.SphereGeometry(0.132, 12, 10, 0, 6.28, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, side: THREE.DoubleSide }));
-        hh.position.set(0, 0.145, 0); head.add(hh);
       } else {
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.122, 12, 10, 0, 6.28, 0, Math.PI * 0.56), mHair);
         hair.scale.set(0.95, 1.12, 1.04); hair.position.set(0, 0.135, -0.01); head.add(hair);
@@ -1023,7 +1195,9 @@
         const el = new THREE.Group(); el.position.y = -0.28; sh.add(el);
         const fo = mkL(0.046, 0.035, 0.26, kind === 'scientist' || kind === 'soldier' ? mTorso : mSkin); el.add(fo.grp);
         const ha = new THREE.Group(); ha.position.y = -0.27; el.add(ha);
-        return { shoulder: sh, elbow: el, hand: ha, upper: up.mesh, fore: fo.mesh };
+        const palmMat = new THREE.MeshStandardMaterial({ color: 0xdcb08e, roughness: 0.6 });
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), palmMat); ha.add(palm);
+        return { shoulder: sh, elbow: el, hand: ha, palmMat, upper: up.mesh, fore: fo.mesh };
       };
       const armL = buildArm(-1), armR = buildArm(1);
 
@@ -1040,7 +1214,6 @@
       const legL = buildLeg(-1), legR = buildLeg(1);
 
       const tpWeaponPivot = new THREE.Group(); tpWeaponPivot.position.set(0.24, 1.36, 0.30); root.add(tpWeaponPivot);
-
       root.traverse(o => { o.frustumCulled = false; if (o.isMesh && o.geometry) o.geometry.computeVertexNormals(); });
 
       return {
@@ -1055,13 +1228,14 @@
       };
     }
 
-    // 17-Node Verlet Ragdoll 2.0 (Zero underground clip, zero dead-body sliding)
+    // 17-Node Verlet Ragdoll 2.0 (Includes REAL Car Hood/Windshield/Roof Surface Projection!)
     const NODE_MASS = [14, 10, 18, 3, 5, 3, 2.5, 1, 3, 2.5, 1, 6, 3.5, 1.5, 6, 3.5, 1.5];
     const NODE_RAD  = [0.16, 0.15, 0.18, 0.09, 0.13, 0.09, 0.08, 0.07, 0.09, 0.08, 0.07, 0.10, 0.09, 0.08, 0.10, 0.09, 0.08];
 
     class Ragdoll2 {
-      constructor(rig, ownerObj, initVel, headExploded) {
+      constructor(rig, ownerObj, initVel, clutchNodeIdx = -1) {
         this.owner = ownerObj;
+        this.clutchIdx = clutchNodeIdx;
         this.sleeping = false; this.sleepT = 0;
         this.group = new THREE.Group(); scene.add(this.group);
 
@@ -1088,6 +1262,7 @@
           ln(0, 11), ln(11, 12), ln(12, 13), ln(0, 14), ln(14, 15), ln(15, 16),
           ln(5, 8), ln(0, 5), ln(0, 8), ln(0, 2), ln(11, 14), ln(1, 3), ln(5, 11), ln(8, 14)
         ];
+
         const { torso, pants, skin } = rig.mats;
         const defs = [
           { name: 'head', a: 3, b: 4, r: 0.115, mat: skin, cloth: 'head', isHead: true },
@@ -1108,14 +1283,25 @@
           geo.computeVertexNormals();
           const mesh = new THREE.Mesh(geo, bd.mat);
           mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
-          if (bd.isHead && headExploded) mesh.visible = false;
           mesh.userData = { owner: ownerObj, boneName: bd.name, nodeA: bd.a, nodeB: bd.b, clothKey: bd.cloth, isRagdollBone: true };
           this.group.add(mesh); ragdollHitMeshes.push(mesh);
           return { mesh, a: bd.a, b: bd.b };
         });
         this.sync();
       }
+
       wake() { this.sleeping = false; this.sleepT = 0; }
+
+      setAllVelocity(velVec) {
+        this.wake();
+        const dt = 1 / 60;
+        for (const n of this.nodes) {
+          n.old.x = n.pos.x - velVec.x * dt;
+          n.old.y = n.pos.y - velVec.y * dt;
+          n.old.z = n.pos.z - velVec.z * dt;
+        }
+      }
+
       applyLocalImpulse(nodeA, nodeB, vec) {
         this.wake();
         [nodeA, nodeB].forEach(idx => {
@@ -1124,10 +1310,12 @@
           n.old.x -= vec.x * s; n.old.y -= vec.y * s; n.old.z -= vec.z * s;
         });
       }
-      step(dt) {
+
+      step(dt, writhing = false) {
         if (this.sleeping) return;
         const g = -15.5 * dt * dt;
         let energy = 0;
+
         for (let i = 0; i < this.nodes.length; i++) {
           const n = this.nodes[i];
           if (n.thudCd > 0) n.thudCd -= dt;
@@ -1135,10 +1323,22 @@
           if (!Number.isFinite(vx)) vx = 0; if (!Number.isFinite(vy)) vy = 0; if (!Number.isFinite(vz)) vz = 0;
           if (n.grounded && (vx * vx + vz * vz) < 0.00018) { vx = 0; vz = 0; }
           n.old.copy(n.pos); n.pos.x += vx; n.pos.y += vy + g; n.pos.z += vz; n.grounded = false;
+
+          // Active muscle: hands clutch wound while writhing in pain!
+          if (writhing && this.clutchIdx >= 0 && (i === 7 || i === 10)) {
+            n.pos.lerp(this.nodes[this.clutchIdx].pos, 0.12);
+          }
+          if (writhing && (i === 2 || i === 6 || i === 9) && Math.random() < 0.08) {
+            n.pos.x += (Math.random() - 0.5) * 0.02; n.pos.z += (Math.random() - 0.5) * 0.02;
+          }
           energy += vx * vx + vy * vy + vz * vz;
         }
+
         const lim = mapHalf - 1.2;
-        for (let it = 0; it < 8; it++) {
+        const tmpLocal = new THREE.Vector3();
+
+        // 10 Constraint + Ground + Car Surface Sub-Iterations
+        for (let it = 0; it < 10; it++) {
           for (const l of this.links) {
             const na = this.nodes[l.a], nb = this.nodes[l.b];
             const dx = nb.pos.x - na.pos.x, dy = nb.pos.y - na.pos.y, dz = nb.pos.z - na.pos.z;
@@ -1147,6 +1347,7 @@
             na.pos.x += dx * diff * wa; na.pos.y += dy * diff * wa; na.pos.z += dz * diff * wa;
             nb.pos.x -= dx * diff * wb; nb.pos.y -= dy * diff * wb; nb.pos.z -= dz * diff * wb;
           }
+
           for (let i = 0; i < this.nodes.length; i++) {
             const n = this.nodes[i];
             if (n.pos.y < n.r) {
@@ -1155,13 +1356,37 @@
               n.pos.y = n.r; n.grounded = true;
               n.old.x += (n.pos.x - n.old.x) * 0.86; n.old.z += (n.pos.z - n.old.z) * 0.86;
             }
+
+            // REAL 3D CAR HOOD / WINDSHIELD / ROOF COLLISION (NPC slides up & flies OVER the car!)
+            for (const c of cars) {
+              if (n.pos.distanceToSquared(c.grp.position) < 16) {
+                tmpLocal.copy(n.pos);
+                c.grp.worldToLocal(tmpLocal);
+                if (Math.abs(tmpLocal.x) < c.wid * 0.56 && Math.abs(tmpLocal.z) < c.len * 0.56) {
+                  // Car surface height profile: Hood -> Sloped Windshield -> Roof -> Trunk
+                  let surfY = 1.18;
+                  if (tmpLocal.z > 0.75) surfY = 1.18; // Hood
+                  else if (tmpLocal.z > 0.0) surfY = 1.18 + ((0.75 - tmpLocal.z) / 0.75) * 0.70; // Sloped Windshield!
+                  else if (tmpLocal.z > -1.35) surfY = 1.88; // Roof!
+                  else surfY = 1.18; // Trunk
+
+                  if (tmpLocal.y < surfY + n.r) {
+                    tmpLocal.y = surfY + n.r;
+                    c.grp.localToWorld(tmpLocal);
+                    n.pos.copy(tmpLocal);
+                  }
+                }
+              }
+            }
+
             n.pos.x = Math.max(-lim, Math.min(lim, n.pos.x));
             n.pos.z = Math.max(-lim, Math.min(lim, n.pos.z));
           }
         }
         this.sync();
-        if (energy < 0.0022) { this.sleepT += dt; if (this.sleepT > 1.2) this.sleeping = true; } else this.sleepT = 0;
+        if (!writhing && energy < 0.0022) { this.sleepT += dt; if (this.sleepT > 1.2) this.sleeping = true; } else this.sleepT = 0;
       }
+
       sync() {
         const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
         for (const bm of this.boneMeshes) {
@@ -1171,6 +1396,7 @@
           if (dir.lengthSq() > 0.0001) bm.mesh.quaternion.setFromUnitVectors(up, dir);
         }
       }
+
       destroy() {
         scene.remove(this.group);
         this.boneMeshes.forEach(bm => { const i = ragdollHitMeshes.indexOf(bm.mesh); if (i !== -1) ragdollHitMeshes.splice(i, 1); });
@@ -1178,56 +1404,26 @@
     }
 
     // =======================================================================
-    // 7. NPC CLASS & POOLED EFFECTS
+    // 8. NPC CLASS (WOUND CLUTCHING IK, HEART BLEEDOUT, 5 LEG SHOTS, CAR FLY-OVER)
     // =======================================================================
-    function makePool(maxN, makeFn) {
-      const items = [];
-      for (let i = 0; i < maxN; i++) {
-        const m = makeFn(); m.visible = false; m.frustumCulled = false; scene.add(m);
-        items.push({ mesh: m, active: false, life: 0, vel: new THREE.Vector3(), rot: new THREE.Vector3() });
-      }
-      let idx = 0;
-      return {
-        items,
-        spawn(pos, vel, life, scale = 1) {
-          const it = items[idx]; idx = (idx + 1) % maxN;
-          it.active = true; it.life = life; it.mesh.visible = true;
-          it.mesh.position.copy(pos); it.mesh.scale.setScalar(scale); it.vel.copy(vel);
-          it.rot.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
-          return it;
-        },
-        clear() { items.forEach(i => { i.active = false; i.mesh.visible = false; }); }
-      };
-    }
-    const bloodPool = makePool(200, () => new THREE.Mesh(new THREE.SphereGeometry(0.038, 5, 5), new THREE.MeshBasicMaterial({ color: 0xb91c1c })));
-    const puddlePool = makePool(160, () => {
-      const m = new THREE.Mesh(new THREE.CircleGeometry(1, 10), new THREE.MeshStandardMaterial({ color: 0x7a0c12, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.9, depthWrite: false }));
-      m.rotation.x = -Math.PI / 2; return m;
-    });
-    const gibPool = makePool(70, () => new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.12), new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.4 })));
-    const tracers = [];
-
-    function spawnBloodSpray(origin, dir, count) {
-      for (let i = 0; i < count; i++) bloodPool.spawn(origin, new THREE.Vector3(dir.x * 5 + (Math.random() - 0.5) * 4, dir.y * 3 + Math.random() * 2.5, dir.z * 5 + (Math.random() - 0.5) * 4), 1.3 + Math.random(), 0.7 + Math.random() * 0.8);
-    }
-    function spawnPuddle(x, z, r) { puddlePool.spawn(new THREE.Vector3(x, 0.02 + Math.random() * 0.008, z), new THREE.Vector3(), 999, r); }
-    function spawnGibs(origin, count) { for (let i = 0; i < count; i++) gibPool.spawn(origin, new THREE.Vector3((Math.random() - 0.5) * 10, 2.5 + Math.random() * 6, (Math.random() - 0.5) * 10), 12, 0.7 + Math.random() * 0.8); }
-    function spawnTracer(p1, p2, col = 0xfde047) {
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), new THREE.LineBasicMaterial({ color: col }));
-      scene.add(line); tracers.push({ line, life: 0.065 });
-    }
-
     let npcSeq = 1;
     class NPC {
       constructor(id, kind, x, z) {
-        this.id = id; this.kind = kind; this.alive = true; this.ragdoll = null;
-        this.hp = kind === 'soldier' ? 160 : 100; this.maxHp = this.hp;
+        this.id = id; this.kind = kind;
+        this.state = 'alive'; // alive | knockdown | dying_heart | dead
+        this.ragdoll = null;
+        this.hp = kind === 'soldier' ? 160 : 110; this.maxHp = this.hp;
         this.pitch = 0.85 + Math.random() * 0.35;
         this.pos = new THREE.Vector3(x, 0, z); this.targetNetPos = this.pos.clone();
         this.vel = new THREE.Vector3(); this.yaw = Math.random() * 6.28; this.targetNetYaw = this.yaw;
         this.targetPos = this.pos.clone(); this.waitT = 1 + Math.random() * 2;
-        this.phase = Math.random() * 6; this.legHits = 0; this.limping = false; this.panicking = false;
-        this.flinchX = 0;
+        this.phase = Math.random() * 6;
+        this.legHits = 0; this.limping = false; this.panicking = false;
+        this.clutchingWound = false;
+        this.clutchTargetSpine = new THREE.Vector3(0, 0.25, 0.16);
+        this.clutchBothHands = false;
+        this.heartTimer = 0; this.bloodPoolItem = null;
+        this.recoveryT = 0; this.groanCd = 0; this.carHitCd = 0;
 
         this.rig = createHumanRig(kind);
         this.rig.root.position.copy(this.pos); this.rig.root.rotation.y = this.yaw;
@@ -1239,41 +1435,133 @@
         });
       }
 
-      applyHit(boneName, clothKey, dmg, hitPt, hitDir, u, v, wId) {
-        const isHead = boneName === 'head', isLeg = boneName.includes('Thigh') || boneName.includes('Shin');
-        const mult = isHead ? 2.6 : isLeg ? 0.3 : 1.0;
-        this.hp -= dmg * mult;
-
-        registerClothBlood(this.rig.cloths[clothKey], u, v, hitPt);
-        spawnBloodSpray(hitPt, hitDir.clone().negate(), 16);
-        spawnPuddle(hitPt.x, hitPt.z, 0.25 + Math.random() * 0.25);
-        sfx('flesh', 0.45, hitPt);
-
-        if (isHead) {
-          const pop = (wId === 2 || wId === 4);
-          if (pop) { spawnBloodSpray(hitPt, new THREE.Vector3(0, 1, 0), 34); spawnGibs(hitPt, 12); }
-          this.hp = 0; this.die(boneName, hitDir, pop ? 12 : 5, pop);
-          return;
+      enterRagdoll(newState, initVel, clutchNodeIdx = -1) {
+        if (!this.ragdoll) {
+          this.ragdoll = new Ragdoll2(this.rig, this, initVel || this.vel, clutchNodeIdx);
+          this.rig.root.visible = false;
+        } else if (initVel) {
+          this.ragdoll.setAllVelocity(initVel);
         }
-        if (isLeg) { this.limping = true; this.legHits++; if (this.legHits < 5 && this.hp > 0) { this.flinchX = 0.25; playPainVoice(this.pitch, false); return; } }
-        this.flinchX = -0.35; this.panicking = true;
-        if (this.hp <= 0) { this.die(boneName, hitDir, wId === 2 ? 12 : 6, false); playPainVoice(this.pitch, true); }
-        else playPainVoice(this.pitch, false);
+        this.state = newState;
+        this.ragdoll.clutchIdx = clutchNodeIdx;
       }
 
-      die(boneName, hitDir, force, headExploded) {
-        if (!this.alive) return;
-        this.alive = false; this.hp = 0;
-        this.ragdoll = new Ragdoll2(this.rig, this, this.vel, headExploded);
-        this.rig.root.visible = false;
-        const map = { head: [3, 4], chest: [1, 2], abdomen: [0, 1], lThigh: [11, 12], rThigh: [14, 15] };
-        const pair = map[boneName] || [1, 2];
-        this.ragdoll.applyLocalImpulse(pair[0], pair[1], hitDir.clone().multiplyScalar(force));
+      // HIT BY CAR -> SWEEP LEGS, SLIDE UP HOOD & WINDSHIELD, FLY OVER ROOF!
+      hitByCar(car, carSpeed) {
+        if (this.carHitCd > 0) return;
+        this.carHitCd = 0.6;
+        this.hp -= carSpeed * 12;
+        sfx('carhit', 0.88, this.pos);
+        playPainVoice(this.pitch, 'scream');
+        addBloodToCar(car);
+
+        const fwd = new THREE.Vector3(Math.sin(car.yaw), 0, Math.cos(car.yaw));
+        const hitPt = this.pos.clone().setY(0.85);
+        spawnBloodSpray(hitPt, fwd.clone().add(new THREE.Vector3(0, 0.7, 0)), 26);
+        spawnPuddle(this.pos.x, this.pos.z, 0.7);
+
+        // Launch slightly forward + strong UPWARD arc so body rides up windshield and flies OVER the roof!
+        const overVel = new THREE.Vector3(
+          fwd.x * Math.min(8, carSpeed * 0.42),
+          Math.min(8.5, 4.8 + carSpeed * 0.22),
+          fwd.z * Math.min(8, carSpeed * 0.42)
+        );
+        this.enterRagdoll(this.hp <= 0 ? 'dead' : 'knockdown', overVel, -1);
+        if (this.state === 'knockdown') this.recoveryT = 5.0;
+        // Sweep feet forward while chest pitches onto hood -> authentic somersault over roof!
+        this.ragdoll.applyLocalImpulse(12, 15, fwd.clone().multiplyScalar(8));
+        this.ragdoll.applyLocalImpulse(2, 4, new THREE.Vector3(-fwd.x * 3, 4.5, -fwd.z * 3));
+      }
+
+      // HIT BY EXPLOSION -> ~2 METER KNOCKBACK, HEAD STAYS INTACT!
+      hitByExplosion(dmg, blastVel) {
+        this.hp -= dmg;
+        playPainVoice(this.pitch, 'scream');
+        this.enterRagdoll(this.hp <= 0 ? 'dead' : 'knockdown', blastVel, -1);
+        if (this.state === 'knockdown') this.recoveryT = 4.5;
+      }
+
+      // HIT BY BULLET -> BLOOD STRICTLY FROM HIT MESH + CLUTCH WOUND IK + ~1M HEAVY KNOCKBACK
+      applyHit(boneName, clothKey, dmg, hitPt, hitDir, hitMesh, u, v, wId) {
+        const isHead = boneName === 'head';
+        const isChest = boneName === 'chest';
+        const isStomach = boneName === 'abdomen';
+        const isLeg = boneName.includes('Thigh') || boneName.includes('Shin');
+        const isHeavyKnockback = (wId === 2 || wId === 4); // M870 Shotgun & Barrett .50 -> ~1m knockback!
+
+        // 1. Blood strictly from exact hit point on body mesh!
+        paintClothBlood(this.rig.cloths[clothKey], u, v);
+        attachWoundEmitter(hitMesh, hitPt, hitDir.clone().negate());
+        spawnBloodSpray(hitPt, hitDir.clone().negate(), 16);
+        spawnPuddle(hitPt.x, hitPt.z, 0.24 + Math.random() * 0.25);
+        sfx('flesh', 0.48, hitPt);
+
+        const localHit = this.rig.root.worldToLocal(hitPt.clone());
+        const isHeart = isChest && (localHit.x < 0.05 && localHit.x > -0.16);
+        const mult = isHead ? 2.6 : isHeart ? 1.5 : isLeg ? 0.28 : 1.0;
+        this.hp -= dmg * mult;
+
+        // 2. Heavy Shot (M870 Shotgun or Barrett .50) -> EXACT ~1 METER KNOCKBACK!
+        if (isHeavyKnockback) {
+          const backDir = hitDir.clone().setY(0).normalize();
+          const knockVel = new THREE.Vector3(backDir.x * 3.1, 2.6, backDir.z * 3.1);
+          this.enterRagdoll(this.hp <= 0 ? 'dead' : 'knockdown', knockVel, isStomach ? 1 : isChest ? 2 : -1);
+          if (this.state === 'knockdown') this.recoveryT = 4.5;
+          playPainVoice(this.pitch, 'scream');
+          return;
+        }
+
+        // 3. Headshot -> instant leg-buckle collapse (head stays intact!)
+        if (isHead) {
+          this.hp = 0;
+          this.enterRagdoll('dead', new THREE.Vector3(hitDir.x * 1.2, -1.5, hitDir.z * 1.2), -1);
+          return;
+        }
+
+        // 4. CLUTCHING WOUND IK: NPC grabs exact 3D wound point on their body!
+        if (this.state === 'alive' && (isChest || isStomach || boneName.includes('Arm') || boneName.includes('Thigh'))) {
+          this.clutchingWound = true;
+          this.clutchBothHands = (isChest || isStomach);
+          this.rig.spine.updateMatrixWorld(true);
+          this.clutchTargetSpine.copy(this.rig.spine.worldToLocal(hitPt.clone()));
+          // Blood-stain the clutching palm!
+          this.rig.armR.palmMat.color.setHex(0x881337);
+          if (this.clutchBothHands) this.rig.armL.palmMat.color.setHex(0x881337);
+        }
+
+        // 5. Heart shot -> clutch chest, fall, bleed out 5s, die
+        if (isHeart) {
+          playPainVoice(this.pitch, 'scream');
+          this.enterRagdoll('dying_heart', new THREE.Vector3(hitDir.x * 1.2, 0.5, hitDir.z * 1.2), 2);
+          this.heartTimer = 5.0;
+          this.bloodPoolItem = spawnPuddle(this.pos.x, this.pos.z, 0.35);
+          return;
+        }
+
+        // 6. Knee/Leg shots: 1-4 -> limp + scream; 5th -> fall!
+        if (isLeg) {
+          this.limping = true; this.legHits++;
+          if (this.legHits < 5 && this.hp > 0) { playPainVoice(this.pitch, 'hit'); return; }
+          this.legHits = 0;
+          playPainVoice(this.pitch, 'scream');
+          this.enterRagdoll(this.hp <= 0 ? 'dead' : 'knockdown', new THREE.Vector3(0, -1.0, 0), 11);
+          if (this.state === 'knockdown') this.recoveryT = 4.5;
+          return;
+        }
+
+        if (this.hp <= 0) {
+          this.hp = 0;
+          playPainVoice(this.pitch, 'scream');
+          this.enterRagdoll('dead', new THREE.Vector3(hitDir.x * 1.6, 0.8, hitDir.z * 1.6), isStomach ? 1 : 2);
+        } else {
+          this.panicking = true;
+          playPainVoice(this.pitch, 'hit');
+        }
       }
 
       update(dt, isClient) {
-        if (this.alive) {
-          this.flinchX *= Math.exp(-9 * dt);
+        if (this.carHitCd > 0) this.carHitCd -= dt;
+        if (this.state === 'alive') {
           let spd = 0;
           if (isClient) {
             const dist = this.pos.distanceTo(this.targetNetPos);
@@ -1286,7 +1574,7 @@
             if (this.panicking) {
               const away = this.pos.clone().sub(player.pos).setY(0);
               if (away.lengthSq() < 0.01) away.set(1, 0, 0); away.normalize();
-              spd = this.limping ? 2.1 : 4.4;
+              spd = this.limping ? 1.8 : (this.clutchingWound ? 2.6 : 4.4);
               this.vel.copy(away).multiplyScalar(spd); this.pos.addScaledVector(away, spd * dt);
               this.yaw = Math.atan2(away.x, away.z);
             } else {
@@ -1295,7 +1583,7 @@
                 this.vel.set(0, 0, 0); this.waitT -= dt;
                 if (this.waitT <= 0) { this.targetPos.set((Math.random() - 0.5) * (mapHalf * 1.2), 0, (Math.random() - 0.5) * (mapHalf * 1.2)); this.waitT = 1.5 + Math.random() * 2.5; }
               } else {
-                spd = this.limping ? 1.0 : 1.85; toT.normalize();
+                spd = this.limping ? 1.0 : 1.8; toT.normalize();
                 this.vel.copy(toT).multiplyScalar(spd); this.pos.addScaledVector(toT, spd * dt);
                 this.yaw = Math.atan2(toT.x, toT.z);
               }
@@ -1306,22 +1594,50 @@
           this.pos.z = Math.max(-lim, Math.min(lim, this.pos.z));
           this.rig.root.position.copy(this.pos); this.rig.root.rotation.y = this.yaw;
 
-          if (spd > 0.15) {
+          // Walk & Clutching-Wound Posture
+          const hunch = this.clutchingWound ? 0.28 : 0;
+          this.rig.head.rotation.x = this.clutchingWound ? 0.25 : 0;
+          if (spd > 0.12) {
             this.phase += dt * spd * 3.0;
-            const s = Math.sin(this.phase), c = Math.cos(this.phase), sw = Math.min(0.62, spd * 0.15);
+            const s = Math.sin(this.phase), c = Math.cos(this.phase), sw = Math.min(0.6, spd * 0.16);
             this.rig.pelvis.position.y = 0.94 + Math.abs(s) * 0.04;
-            this.rig.spine.rotation.x = 0.06 + this.flinchX;
-            this.rig.legL.hip.rotation.x = s * sw * (this.limping ? 0.5 : 1);
+            this.rig.spine.rotation.set(0.06 + hunch, -s * 0.1, 0);
+            this.rig.legL.hip.rotation.x = s * sw * (this.limping ? 0.48 : 1);
             this.rig.legR.hip.rotation.x = -s * sw;
             this.rig.legL.knee.rotation.x = Math.max(0.06, c < 0 ? -c * 0.9 : 0.1);
             this.rig.legR.knee.rotation.x = Math.max(0.06, c > 0 ? c * 0.9 : 0.1);
-            this.rig.armL.shoulder.rotation.x = -s * sw * 0.8; this.rig.armR.shoulder.rotation.x = s * sw * 0.8;
+            if (!this.clutchingWound) {
+              this.rig.armL.shoulder.rotation.set(-s * sw * 0.8, 0, 0.08); this.rig.armL.elbow.rotation.set(-0.25, 0, 0);
+              this.rig.armR.shoulder.rotation.set(s * sw * 0.8, 0, -0.08); this.rig.armR.elbow.rotation.set(-0.25, 0, 0);
+            }
           } else {
-            this.rig.spine.rotation.x = this.flinchX;
+            this.rig.spine.rotation.set(hunch, 0, 0);
             this.rig.legL.hip.rotation.x *= 0.85; this.rig.legR.hip.rotation.x *= 0.85;
           }
+
+          // APPLY 2-BONE ARM IK TO CLUTCH WOUND!
+          if (this.clutchingWound) {
+            solveArmIK(this.rig.armR, this.clutchTargetSpine, false);
+            if (this.clutchBothHands) solveArmIK(this.rig.armL, this.clutchTargetSpine, true);
+          }
         } else if (this.ragdoll) {
-          this.ragdoll.step(dt);
+          const writhing = (this.state === 'knockdown' || this.state === 'dying_heart');
+          this.ragdoll.step(dt, writhing);
+          this.pos.set(this.ragdoll.nodes[0].pos.x, 0, this.ragdoll.nodes[0].pos.z);
+
+          if (this.state === 'dying_heart') {
+            this.heartTimer -= dt; this.groanCd -= dt;
+            if (this.groanCd <= 0) { playPainVoice(this.pitch, 'groan'); this.groanCd = 1.6; }
+            if (this.bloodPoolItem) this.bloodPoolItem.mesh.scale.addScalar(dt * 0.2);
+            if (this.heartTimer <= 0) { this.state = 'dead'; this.hp = 0; this.ragdoll.clutchIdx = -1; }
+          } else if (this.state === 'knockdown') {
+            this.recoveryT -= dt; this.groanCd -= dt;
+            if (this.groanCd <= 0) { playPainVoice(this.pitch, 'groan'); this.groanCd = 1.8; }
+            if (this.recoveryT <= 0 && this.hp > 0) {
+              this.ragdoll.destroy(); this.ragdoll = null;
+              this.state = 'alive'; this.rig.root.position.copy(this.pos); this.rig.root.visible = true;
+            }
+          }
         }
       }
 
@@ -1332,43 +1648,52 @@
       }
     }
 
-    function spawnNpcLocal(id, kind, x, z) {
-      const n = new NPC(id || ('n_' + (npcSeq++)), kind, x, z);
-      npcs.push(n); return n;
-    }
+    function spawnNpcLocal(id, kind, x, z) { const n = new NPC(id || ('n_' + (npcSeq++)), kind, x, z); npcs.push(n); return n; }
 
     // =======================================================================
-    // 8. BARRELS, CARS & 3 MAPS
+    // 9. DRIVABLE 3D CARS (WITH HOOD/WINDSHIELD BLOOD) & 3 MAPS
     // =======================================================================
     const mapGroup = new THREE.Group(); scene.add(mapGroup);
-    let mapHalf = 55;
-    let barrelSeq = 1;
+    let mapHalf = 60, barrelSeq = 1;
 
     function spawnBarrelLocal(id, x, z) {
       const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 14), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.42, metalness: 0.35 }));
-      mesh.position.set(x, 0.58, z); mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh);
+      mesh.position.set(x, 0.58, z); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
       const b = { id: id || ('b_' + (barrelSeq++)), mesh, hp: 30, dead: false };
-      mesh.userData = { barrel: b };
-      barrels.push(b); barrelHitMeshes.push(mesh);
+      mesh.userData = { barrel: b }; barrels.push(b); barrelHitMeshes.push(mesh);
       return b;
     }
 
-    function createCarLocal(x, z, yaw = Math.PI) {
+    function createCarLocal(type, x, z, yaw = Math.PI) {
       const grp = new THREE.Group();
-      const mPaint = new THREE.MeshStandardMaterial({ color: 0x263830, roughness: 0.28, metalness: 0.6 });
+      const isSuv = type === 'suv';
+      const len = isSuv ? 4.8 : 4.5, wid = isSuv ? 2.15 : 2.0;
+      const mPaint = new THREE.MeshStandardMaterial({ color: isSuv ? 0x263830 : 0xb91c1c, roughness: 0.26, metalness: 0.62 });
       const mGlass = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.1, metalness: 0.9 });
       const mTire = new THREE.MeshStandardMaterial({ color: 0x121418, roughness: 0.9 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.78, 4.6), mPaint); body.position.y = 0.76; body.castShadow = true; grp.add(body);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.7, 2.2), mGlass); cab.position.set(0, 1.45, -0.1); cab.castShadow = true; grp.add(cab);
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(wid, 0.72, len), mPaint); body.position.y = 0.76; body.castShadow = true; grp.add(body);
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(wid - 0.14, 0.12, 1.55), mPaint); hood.position.set(0, 1.14, len / 2 - 0.82); grp.add(hood);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(wid - 0.22, 0.72, 2.2), mGlass); cab.position.set(0, 1.48, -0.2); cab.castShadow = true; grp.add(cab);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(wid - 0.2, 0.1, 2.1), mPaint); roof.position.set(0, 1.86, -0.2); grp.add(roof);
+
       const wheels = [];
-      [[-1.08, 1.4], [1.08, 1.4], [-1.08, -1.4], [1.08, -1.4]].forEach(([wx, wz]) => {
+      [[-wid / 2 - 0.04, 1.45], [wid / 2 + 0.04, 1.45], [-wid / 2 - 0.04, -1.45], [wid / 2 + 0.04, -1.45]].forEach(([wx, wz]) => {
         const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 12), mTire);
         w.rotation.z = Math.PI / 2; w.position.set(wx, 0.42, wz); w.castShadow = true; grp.add(w); wheels.push(w);
       });
       grp.position.set(x, 0, z); grp.rotation.y = yaw; scene.add(grp);
-      const c = { grp, wheels, speed: 0, yaw, driverId: null, netPos: new THREE.Vector3(x, 0, z), netYaw: yaw };
+      const c = { type, grp, wheels, len, wid, speed: 0, yaw, netPos: new THREE.Vector3(x, 0, z), netYaw: yaw, bloodCount: 0 };
       cars.push(c); return c;
+    }
+
+    function addBloodToCar(car) {
+      if (car.bloodCount >= 24) return;
+      car.bloodCount++;
+      const splat = new THREE.Mesh(new THREE.CircleGeometry(0.18 + Math.random() * 0.24, 10), new THREE.MeshStandardMaterial({ color: 0x7f1115, roughness: 0.12 }));
+      splat.rotation.x = -Math.PI / 2;
+      splat.position.set((Math.random() - 0.5) * 1.4, 1.21, car.len / 2 - 0.3 - Math.random() * 1.1);
+      car.grp.add(splat);
     }
 
     function makeTileTex(bg, line, rx = 20, ry = 20) {
@@ -1383,28 +1708,25 @@
     function loadMap(id, isClient = false) {
       S.mapId = id;
       while (mapGroup.children.length) mapGroup.remove(mapGroup.children[0]);
-      worldColliders.length = 0;
       npcs.forEach(n => n.destroy()); npcs.length = 0;
       barrels.forEach(b => scene.remove(b.mesh)); barrels.length = 0; barrelHitMeshes.length = 0;
       cars.forEach(c => scene.remove(c.grp)); cars.length = 0;
-      bloodPool.clear(); puddlePool.clear(); gibPool.clear(); activeClothDrips.length = 0;
+      bloodPool.clear(); puddlePool.clear(); firePool.clear(); smokePool.clear(); sparkPool.clear(); scorchPool.clear();
+      activeClothDrips.length = 0; activeWounds.length = 0;
       if (player.inCar) exitCar();
 
       if (id === 'field') {
-        mapHalf = 60;
-        scene.background.setHex(0x9dc2df); scene.fog.color.setHex(0x9dc2df);
-        const fl = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ map: makeTileTex('#5a7438', '#475e2c', 24, 24), roughness: 0.92 }));
+        mapHalf = 65; scene.background.setHex(0x9dc2df); scene.fog.color.setHex(0x9dc2df);
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(150, 150), new THREE.MeshStandardMaterial({ map: makeTileTex('#5a7438', '#475e2c', 26, 26), roughness: 0.92 }));
         fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; mapGroup.add(fl);
-        const road = new THREE.Mesh(new THREE.PlaneGeometry(10, 130), new THREE.MeshStandardMaterial({ color: 0x363b42, roughness: 0.85 }));
-        road.rotation.x = -Math.PI / 2; road.position.set(6, 0.02, 0); mapGroup.add(road);
+        const road = new THREE.Mesh(new THREE.PlaneGeometry(11, 140), new THREE.MeshStandardMaterial({ color: 0x333840, roughness: 0.85 }));
+        road.rotation.x = -Math.PI / 2; road.position.set(5, 0.02, 0); road.receiveShadow = true; mapGroup.add(road);
       } else if (id === 'facility') {
-        mapHalf = 40;
-        scene.background.setHex(0x28303b); scene.fog.color.setHex(0x28303b);
-        const fl = new THREE.Mesh(new THREE.PlaneGeometry(84, 84), new THREE.MeshStandardMaterial({ map: makeTileTex('#5f6772', '#474f59', 20, 20), roughness: 0.85 }));
+        mapHalf = 42; scene.background.setHex(0x28303b); scene.fog.color.setHex(0x28303b);
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(88, 88), new THREE.MeshStandardMaterial({ map: makeTileTex('#5f6772', '#474f59', 20, 20), roughness: 0.85 }));
         fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; mapGroup.add(fl);
       } else {
-        mapHalf = 52;
-        scene.background.setHex(0x101726); scene.fog.color.setHex(0x101726);
+        mapHalf = 54; scene.background.setHex(0x101726); scene.fog.color.setHex(0x101726);
         const fl = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: makeTileTex('#2e3830', '#212923', 22, 22), roughness: 0.92 }));
         fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; mapGroup.add(fl);
         [[-10, -10], [10, -10], [-10, 10], [10, 10]].forEach(([x, z]) => {
@@ -1413,19 +1735,20 @@
       }
 
       if (!isClient) {
-        createCarLocal(6, 4, Math.PI);
-        spawnBarrelLocal(null, -4, -4);
-        spawnBarrelLocal(null, 4, -4);
-        spawnNpcLocal(null, 'scientist', 0, -2.5);
-        spawnNpcLocal(null, 'civilian', -3, -5);
-        spawnNpcLocal(null, 'soldier', 3, -5);
-        spawnNpcLocal(null, 'worker', 0, -8);
+        createCarLocal('suv', 5.5, 5.0, Math.PI);
+        createCarLocal('sedan', -5.0, 5.5, Math.PI * 0.94);
+        spawnBarrelLocal(null, -3.5, -4);
+        spawnBarrelLocal(null, 3.5, -4);
+        spawnNpcLocal(null, 'scientist', 0, -2.2); // White lab coat right in front!
+        spawnNpcLocal(null, 'civilian', -3, -6);
+        spawnNpcLocal(null, 'soldier', 3, -6);
+        spawnNpcLocal(null, 'bandit', 0, -9);
       }
       player.pos.set(0, 0, 10); player.vel.set(0, 0, 0); player.camYaw = 0; player.camPitch = -0.04;
     }
 
     // =======================================================================
-    // 9. LOCAL PLAYER, 1P BODYCAM RIG & LASER
+    // 10. LOCAL PLAYER, 1P BODYCAM RIG & LASER
     // =======================================================================
     const player = {
       pos: new THREE.Vector3(0, 0, 10), vel: new THREE.Vector3(),
@@ -1437,11 +1760,8 @@
     scene.add(player.rig.root);
 
     function rebuildLocalSkin(skin) {
-      S.skin = skin;
-      scene.remove(player.rig.root);
-      player.rig = createHumanRig(skin);
-      player.rig.root.position.copy(player.pos);
-      scene.add(player.rig.root);
+      S.skin = skin; scene.remove(player.rig.root);
+      player.rig = createHumanRig(skin); player.rig.root.position.copy(player.pos); scene.add(player.rig.root);
       equipWeapon(S.weapon);
     }
 
@@ -1481,7 +1801,7 @@
     function syncCamUI() {
       const is1P = S.camMode === '1p' && !S.inMenu && !player.inCar && player.alive;
       document.getElementById('bodycamOverlay').classList.toggle('active', is1P);
-      const fov = player.inCar ? 76 : (S.ads ? (S.weapon === 4 ? 22 : 68) : (is1P ? 94 : 72));
+      const fov = player.inCar ? 76 : (S.ads ? (S.weapon === 4 ? 22 : 66) : (is1P ? 92 : 72));
       if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
       document.getElementById('bcFov').textContent = fov + '°';
       document.getElementById('btnTopCam').textContent = S.camMode === '1p' ? '📷 1P' : '📷 3P';
@@ -1495,28 +1815,35 @@
     }
 
     // =======================================================================
-    // 10. PEERJS P2P MULTIPLAYER (HOST-STAR TOPOLOGY, UP TO 8 PLAYERS)
+    // 11. MQTT OVER WEBSOCKETS ONLINE MULTIPLAYER (BYPASSES STRICT NAT / 4G / WI-FI!)
     // =======================================================================
-    let peer = null;
-    const hostConns = new Map(); // peerId -> DataConnection (Host only)
-    let clientConn = null;       // DataConnection to Host (Client only)
-    let netSyncAccum = 0, pingAccum = 0;
+    let mqttClient = null;
+    const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    let brokerIdx = 0, netSyncAccum = 0;
 
-    function createRemotePlayer(id, nick, skin) {
+    function createNameTag(name, hp = 100) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+      const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(1.8, 0.45, 1); sp.position.set(0, 2.15, 0);
+      function redraw(h) {
+        g.clearRect(0, 0, 256, 64); g.fillStyle = 'rgba(8,9,12,0.72)'; g.fillRect(18, 6, 220, 48);
+        g.font = 'bold 22px Inter, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(name, 128, 30);
+        g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(34, 40, 188, 8);
+        g.fillStyle = h > 40 ? '#22c55e' : '#ef4444'; g.fillRect(34, 40, 188 * Math.max(0, h / 100), 8);
+        tex.needsUpdate = true;
+      }
+      redraw(hp);
+      return { sprite: sp, redraw };
+    }
+
+    function getOrCreateRemote(id, nick, skin) {
       if (remotePlayers.has(id)) return remotePlayers.get(id);
       const rig = createHumanRig(skin || 'soldier');
-      const tag = createNameTagSprite(nick || 'Игрок', 100);
-      rig.root.add(tag.sprite);
-      const wep = createWeaponModel(0); wep.group.rotation.y = Math.PI;
-      rig.tpWeaponPivot.add(wep.group);
+      const tag = createNameTag(nick || 'Игрок', 100); rig.root.add(tag.sprite);
+      const wep = createWeaponModel(0); wep.group.rotation.y = Math.PI; rig.tpWeaponPivot.add(wep.group);
       scene.add(rig.root);
-
-      const rp = {
-        id, nick: nick || 'Игрок', skin: skin || 'soldier',
-        rig, tag, wep, wepId: 0, hp: 100, alive: true, ragdoll: null,
-        pos: new THREE.Vector3(0, 0, 8), targetPos: new THREE.Vector3(0, 0, 8),
-        yaw: 0, targetYaw: 0, pitch: 0, phase: 0
-      };
+      const rp = { id, nick: nick || 'Игрок', skin: skin || 'soldier', rig, tag, wep, wepId: 0, hp: 100, alive: true, ragdoll: null, pos: new THREE.Vector3(0, 0, 8), targetPos: new THREE.Vector3(0, 0, 8), yaw: 0, targetYaw: 0, phase: 0, lastSeen: performance.now() };
       Object.entries(rig.bones).forEach(([boneName, arr]) => {
         const clothKey = boneName === 'head' ? 'head' : (boneName.includes('Thigh') || boneName.includes('Shin') ? 'pants' : 'torso');
         arr.forEach(m => { m.userData = { remotePlayer: rp, boneName, clothKey }; aliveHitMeshes.push(m); });
@@ -1526,39 +1853,31 @@
       return rp;
     }
 
-    function removeRemotePlayer(id) {
+    function removeRemote(id) {
       const rp = remotePlayers.get(id); if (!rp) return;
       scene.remove(rp.rig.root);
       Object.values(rp.rig.bones).forEach(arr => arr.forEach(m => { const i = aliveHitMeshes.indexOf(m); if (i !== -1) aliveHitMeshes.splice(i, 1); }));
       if (rp.ragdoll) rp.ragdoll.destroy();
-      remotePlayers.delete(id);
-      updateRoomUI();
+      remotePlayers.delete(id); updateRoomUI();
     }
 
-    function setNetStatus(msg, col = '#9ca3af') {
-      const el = document.getElementById('netStatusMenu');
-      el.textContent = msg; el.style.color = col;
-    }
+    function setNetStatus(msg, col = '#9ca3af') { const el = document.getElementById('netStatusMenu'); el.textContent = msg; el.style.color = col; }
 
-    function sendToAll(msg, excludeId = null) {
-      if (S.netRole === 'host') {
-        hostConns.forEach((c, id) => { if (id !== excludeId && c.open) try { c.send(msg); } catch (_) {} });
-      } else if (S.netRole === 'client' && clientConn && clientConn.open) {
-        try { clientConn.send(msg); } catch (_) {}
-      }
+    function sendNet(obj) {
+      if (!mqttClient || !mqttClient.connected || !S.roomCode) return;
+      try { mqttClient.publish(`gbx27/r/${S.roomCode}`, JSON.stringify({ ...obj, s: S.myId }), { qos: 0 }); } catch (_) {}
     }
 
     function updateRoomUI() {
-      const list = document.getElementById('roomPlayersList');
-      list.innerHTML = '';
-      const addRow = (name, role, hp) => {
+      const list = document.getElementById('roomPlayersList'); list.innerHTML = '';
+      const add = (n, r, h) => {
         const d = document.createElement('div');
         d.style.cssText = 'display:flex;justify-content:space-between;padding:5px 8px;background:rgba(255,255,255,0.04);border-radius:6px;';
-        d.innerHTML = `<span><b>${escHtml(name)}</b> ${role}</span><span style="color:#22c55e;">${Math.round(hp)} HP</span>`;
+        d.innerHTML = `<span><b>${escHtml(n)}</b> ${r}</span><span style="color:#22c55e;">${Math.round(h)} HP</span>`;
         list.appendChild(d);
       };
-      addRow(S.nick, S.netRole === 'host' ? '👑 (Вы)' : '(Вы)', player.hp);
-      remotePlayers.forEach(rp => addRow(rp.nick, '', rp.hp));
+      add(S.nick, S.netRole === 'host' ? '👑 (Вы)' : '(Вы)', player.hp);
+      remotePlayers.forEach(rp => add(rp.nick, '', rp.hp));
       document.getElementById('roomPlayerCount').textContent = 1 + remotePlayers.size;
       document.getElementById('roomCodeDisplay').textContent = S.roomCode || 'ОДИНОЧНАЯ';
       document.getElementById('quickCode').textContent = S.roomCode || '----';
@@ -1566,62 +1885,48 @@
       document.getElementById('hostControlsBox').style.display = S.netRole === 'host' ? 'flex' : 'none';
     }
 
-    function handleNetMsg(msg, fromId) {
-      if (!msg || !msg.t) return;
-      if (msg.t === 'join' && S.netRole === 'host') {
-        const rp = createRemotePlayer(fromId, msg.nick, msg.skin);
+    function handleMqttMsg(msg) {
+      if (!msg || msg.s === S.myId) return;
+      if (msg.t === 'join') {
+        const rp = getOrCreateRemote(msg.s, msg.nick, msg.skin);
         addChatLine(null, `🟢 ${rp.nick} вошёл в комнату`, '#86efac');
-        // Send welcome snapshot to new client
-        const conn = hostConns.get(fromId);
-        if (conn && conn.open) {
-          conn.send({
-            t: 'welcome', mapId: S.mapId, pvp: S.pvp,
-            players: [{ id: S.myId, nick: S.nick, skin: S.skin, x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.bodyYaw, w: S.weapon, hp: player.hp }],
-            npcs: npcs.map(n => ({ id: n.id, kind: n.kind, x: n.pos.x, z: n.pos.z, alive: n.alive })),
+        if (S.netRole === 'host') {
+          sendNet({
+            t: 'welcome', to: msg.s, mapId: S.mapId, pvp: S.pvp,
+            hostNick: S.nick, hostSkin: S.skin,
+            npcs: npcs.map(n => ({ id: n.id, kind: n.kind, x: n.pos.x, z: n.pos.z })),
             barrels: barrels.filter(b => !b.dead).map(b => ({ id: b.id, x: b.mesh.position.x, z: b.mesh.position.z })),
-            cars: cars.map(c => ({ x: c.grp.position.x, z: c.grp.position.z, yaw: c.yaw }))
+            cars: cars.map(c => ({ type: c.type, x: c.grp.position.x, z: c.grp.position.z, yaw: c.yaw }))
           });
         }
-        sendToAll({ t: 'peer_join', id: fromId, nick: rp.nick, skin: rp.skin }, fromId);
-      } else if (msg.t === 'welcome' && S.netRole === 'client') {
+      } else if (msg.t === 'welcome' && msg.to === S.myId && S.netRole === 'client') {
         S.pvp = msg.pvp;
         loadMap(msg.mapId, true);
-        (msg.players || []).forEach(p => { if (p.id !== S.myId) createRemotePlayer(p.id, p.nick, p.skin); });
+        getOrCreateRemote(msg.s, msg.hostNick, msg.hostSkin);
         (msg.npcs || []).forEach(n => spawnNpcLocal(n.id, n.kind, n.x, n.z));
         (msg.barrels || []).forEach(b => spawnBarrelLocal(b.id, b.x, b.z));
-        (msg.cars || []).forEach(c => createCarLocal(c.x, c.z, c.yaw));
-        enterGame();
-        showToast('🟢 Подключено к комнате ' + S.roomCode);
-      } else if (msg.t === 'peer_join') {
-        if (msg.id !== S.myId) { createRemotePlayer(msg.id, msg.nick, msg.skin); addChatLine(null, `🟢 ${msg.nick} присоединился`, '#86efac'); }
-      } else if (msg.t === 'peer_leave') {
-        const rp = remotePlayers.get(msg.id);
-        if (rp) { addChatLine(null, `🔴 ${rp.nick} вышел`, '#fca5a5'); removeRemotePlayer(msg.id); }
-      } else if (msg.t === 'p_state') {
-        const rp = remotePlayers.get(msg.id || fromId);
-        if (rp) {
-          rp.targetPos.set(msg.x, msg.y, msg.z); rp.targetYaw = msg.yaw; rp.pitch = msg.p || 0;
-          if (rp.wepId !== msg.w) {
-            rp.wepId = msg.w; rp.rig.tpWeaponPivot.remove(rp.wep.group);
-            rp.wep = createWeaponModel(msg.w); rp.wep.group.rotation.y = Math.PI; rp.rig.tpWeaponPivot.add(rp.wep.group);
-          }
+        (msg.cars || []).forEach(c => createCarLocal(c.type, c.x, c.z, c.yaw));
+        enterGame(); showToast('🟢 Подключено к комнате ' + S.roomCode);
+      } else if (msg.t === 'p') {
+        const rp = getOrCreateRemote(msg.s, msg.n, msg.sk);
+        rp.lastSeen = performance.now();
+        rp.targetPos.set(msg.x, msg.y, msg.z); rp.targetYaw = msg.yaw;
+        if (rp.wepId !== msg.w) {
+          rp.wepId = msg.w; rp.rig.tpWeaponPivot.remove(rp.wep.group);
+          rp.wep = createWeaponModel(msg.w); rp.wep.group.rotation.y = Math.PI; rp.rig.tpWeaponPivot.add(rp.wep.group);
         }
-        if (S.netRole === 'host') sendToAll({ ...msg, id: fromId }, fromId);
-      } else if (msg.t === 'world_snap' && S.netRole === 'client') {
-        (msg.npcs || []).forEach(sn => {
-          const n = npcs.find(x => x.id === sn.id);
-          if (n) { n.targetNetPos.set(sn.x, 0, sn.z); n.targetNetYaw = sn.yaw; }
-        });
-        if (msg.car && cars[0]) { cars[0].netPos.set(msg.car.x, 0, msg.car.z); cars[0].netYaw = msg.car.yaw; }
+      } else if (msg.t === 'world' && S.netRole === 'client') {
+        (msg.npcs || []).forEach(sn => { const n = npcs.find(x => x.id === sn.id); if (n) { n.targetNetPos.set(sn.x, 0, sn.z); n.targetNetYaw = sn.yaw; } });
+        (msg.cars || []).forEach((sc, i) => { if (cars[i]) { cars[i].netPos.set(sc.x, 0, sc.z); cars[i].netYaw = sc.yaw; } });
       } else if (msg.t === 'shot') {
         const p1 = new THREE.Vector3(msg.x1, msg.y1, msg.z1), p2 = new THREE.Vector3(msg.x2, msg.y2, msg.z2);
-        spawnTracer(p1, p2);
-        sfx(msg.w === 2 ? 'shotgun' : msg.w === 4 ? 'sniper' : 'shot', 0.45, p1);
-        if (S.netRole === 'host') sendToAll(msg, fromId);
+        spawnTracer(p1, p2); sfx(msg.w === 2 ? 'shotgun' : msg.w === 4 ? 'sniper' : 'shot', 0.45, p1);
       } else if (msg.t === 'hit_npc') {
         const n = npcs.find(x => x.id === msg.id);
-        if (n && n.alive) n.applyHit(msg.bone, msg.cloth, msg.dmg, new THREE.Vector3(msg.hx, msg.hy, msg.hz), new THREE.Vector3(msg.dx, msg.dy, msg.dz), msg.u, msg.v, msg.w);
-        if (S.netRole === 'host') sendToAll(msg, fromId);
+        if (n && n.state === 'alive') {
+          const hitM = (n.rig.bones[msg.bone] && n.rig.bones[msg.bone][0]) || n.rig.bones.chest[0];
+          n.applyHit(msg.bone, msg.cloth, msg.dmg, new THREE.Vector3(msg.hx, msg.hy, msg.hz), new THREE.Vector3(msg.dx, msg.dy, msg.dz), hitM, msg.u, msg.v, msg.w);
+        }
       } else if (msg.t === 'hit_player') {
         if (msg.targetId === S.myId && S.pvp && player.alive) {
           damageLocalPlayer(msg.dmg, msg.attackerNick, new THREE.Vector3(msg.dx, msg.dy, msg.dz));
@@ -1629,118 +1934,80 @@
           const rp = remotePlayers.get(msg.targetId);
           if (rp) {
             rp.hp = Math.max(0, rp.hp - msg.dmg); rp.tag.redraw(rp.hp);
-            registerClothBlood(rp.rig.cloths[msg.cloth || 'torso'], msg.u || 0.5, msg.v || 0.5, rp.pos.clone().setY(1.2));
+            paintClothBlood(rp.rig.cloths[msg.cloth || 'torso'], msg.u || 0.5, msg.v || 0.5);
             spawnBloodSpray(new THREE.Vector3(msg.hx, msg.hy, msg.hz), new THREE.Vector3(-msg.dx, 0.3, -msg.dz), 14);
             if (rp.hp <= 0 && rp.alive) {
-              rp.alive = false; rp.ragdoll = new Ragdoll2(rp.rig, rp, new THREE.Vector3(), false); rp.rig.root.visible = false;
+              rp.alive = false; rp.ragdoll = new Ragdoll2(rp.rig, rp, new THREE.Vector3(), -1); rp.rig.root.visible = false;
               addKillfeed(`${msg.attackerNick} 🔫 ${rp.nick}`);
               setTimeout(() => { rp.alive = true; rp.hp = 100; rp.tag.redraw(100); if (rp.ragdoll) { rp.ragdoll.destroy(); rp.ragdoll = null; } rp.rig.root.visible = true; }, 4000);
             }
           }
         }
-        if (S.netRole === 'host') sendToAll(msg, fromId);
-      } else if (msg.t === 'spawn_req') {
-        if (S.netRole === 'host') {
-          if (msg.kind === 'barrel') {
-            const b = spawnBarrelLocal(null, msg.x, msg.z);
-            sendToAll({ t: 'spawn_ok', kind: 'barrel', id: b.id, x: msg.x, z: msg.z });
-          } else {
-            const n = spawnNpcLocal(null, msg.kind, msg.x, msg.z);
-            sendToAll({ t: 'spawn_ok', kind: msg.kind, id: n.id, x: msg.x, z: msg.z });
-          }
-        }
-      } else if (msg.t === 'spawn_ok' && S.netRole === 'client') {
+      } else if (msg.t === 'spawn') {
         if (msg.kind === 'barrel') spawnBarrelLocal(msg.id, msg.x, msg.z);
+        else if (msg.kind === 'suv' || msg.kind === 'sedan') createCarLocal(msg.kind, msg.x, msg.z, Math.PI);
         else spawnNpcLocal(msg.id, msg.kind, msg.x, msg.z);
       } else if (msg.t === 'boom') {
-        createExplosion(new THREE.Vector3(msg.x, msg.y, msg.z), 8.5, 170, true);
-        if (S.netRole === 'host') sendToAll(msg, fromId);
+        createExplosion(new THREE.Vector3(msg.x, msg.y, msg.z), 9.0, 165, true);
       } else if (msg.t === 'chat') {
         addChatLine(msg.nick, msg.text);
-        if (S.netRole === 'host') sendToAll(msg, fromId);
-      } else if (msg.t === 'map_change' && S.netRole === 'client') {
+      } else if (msg.t === 'map' && S.netRole === 'client') {
         loadMap(msg.mapId, true); showToast('Хост сменил карту');
-      } else if (msg.t === 'pvp_set') {
+      } else if (msg.t === 'pvp') {
         S.pvp = msg.val; showToast('PvP: ' + (S.pvp ? 'ВКЛ' : 'ВЫКЛ'));
-      } else if (msg.t === 'ping') {
-        const c = S.netRole === 'host' ? hostConns.get(fromId) : clientConn;
-        if (c && c.open) c.send({ t: 'pong', ts: msg.ts });
-      } else if (msg.t === 'pong') {
-        S.ping = Math.max(1, Math.round((performance.now() - msg.ts) / 2));
       }
     }
 
-    const ICE_CFG = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
-
-    function createRoom() {
-      if (!window.Peer) { setNetStatus('Ошибка: PeerJS не загружен', '#ef4444'); return; }
+    function connectMqtt(role, code) {
+      if (!window.mqtt) { setNetStatus('Ошибка: MQTT не загружен', '#ef4444'); return; }
       S.nick = document.getElementById('inpNick').value.trim() || S.nick;
       localStorage.setItem('gbx27_nick', S.nick);
-      const code = Math.random().toString(36).slice(2, 6).toUpperCase();
-      setNetStatus('Создание комнаты ' + code + '...', '#fbbf24');
-      if (peer) peer.destroy();
-      peer = new Peer('gbx27-' + code, ICE_CFG);
-      peer.on('open', id => {
-        S.netRole = 'host'; S.roomCode = code; S.myId = id;
-        setNetStatus('Комната создана! Код: ' + code, '#22c55e');
-        rebuildLocalSkin(S.skin);
-        loadMap(S.mapId, false);
-        enterGame();
-        updateRoomUI();
-        showToast('👑 Комната ' + code + ' создана!');
-      });
-      peer.on('connection', conn => {
-        if (hostConns.size >= 7) { conn.close(); return; }
-        conn.on('open', () => { hostConns.set(conn.peer, conn); });
-        conn.on('data', d => handleNetMsg(d, conn.peer));
-        conn.on('close', () => {
-          hostConns.delete(conn.peer);
-          const rp = remotePlayers.get(conn.peer);
-          if (rp) { addChatLine(null, `🔴 ${rp.nick} отключился`, '#fca5a5'); removeRemotePlayer(conn.peer); sendToAll({ t: 'peer_leave', id: conn.peer }); }
+      S.netRole = role; S.roomCode = code;
+      if (mqttClient) { try { mqttClient.end(true); } catch (_) {} }
+
+      const url = BROKERS[brokerIdx % BROKERS.length];
+      setNetStatus(`Подключение к ${role === 'host' ? 'созданию' : 'комнате'} ${code}...`, '#fbbf24');
+
+      mqttClient = window.mqtt.connect(url, { connectTimeout: 6000, reconnectPeriod: 3000, clean: true });
+      mqttClient.on('connect', () => {
+        mqttClient.subscribe(`gbx27/r/${code}`, err => {
+          if (err) { setNetStatus('Ошибка подписки', '#ef4444'); return; }
+          rebuildLocalSkin(S.skin);
+          if (role === 'host') {
+            loadMap(S.mapId, false); enterGame(); updateRoomUI();
+            showToast('👑 Комната ' + code + ' открыта!');
+          } else {
+            sendNet({ t: 'join', nick: S.nick, skin: S.skin });
+            setTimeout(() => {
+              if (S.inMenu) {
+                loadMap(S.mapId, false); enterGame(); updateRoomUI();
+                showToast('🟢 В комнате ' + code);
+              }
+            }, 1800);
+          }
         });
       });
-      peer.on('error', err => setNetStatus('Ошибка сети: ' + err.type, '#ef4444'));
-    }
-
-    function joinRoom(codeRaw) {
-      if (!window.Peer) { setNetStatus('Ошибка: PeerJS не загружен', '#ef4444'); return; }
-      const code = (codeRaw || document.getElementById('inpRoomCode').value).trim().toUpperCase().replace('GBX27-', '');
-      if (code.length < 3) { setNetStatus('Введите 4-значный код комнаты!', '#ef4444'); return; }
-      S.nick = document.getElementById('inpNick').value.trim() || S.nick;
-      localStorage.setItem('gbx27_nick', S.nick);
-      setNetStatus('Подключение к комнате ' + code + '...', '#fbbf24');
-      if (peer) peer.destroy();
-      peer = new Peer(ICE_CFG);
-      peer.on('open', id => {
-        S.myId = id; S.roomCode = code; S.netRole = 'client';
-        rebuildLocalSkin(S.skin);
-        clientConn = peer.connect('gbx27-' + code, { reliable: true });
-        clientConn.on('open', () => {
-          setNetStatus('Подключено! Загрузка мира...', '#22c55e');
-          clientConn.send({ t: 'join', nick: S.nick, skin: S.skin });
-          updateRoomUI();
-        });
-        clientConn.on('data', d => handleNetMsg(d, 'host'));
-        clientConn.on('close', () => { showToast('🔴 Хост закрыл комнату'); openMenu(); });
-        clientConn.on('error', () => setNetStatus('Не удалось подключиться к комнате ' + code, '#ef4444'));
+      mqttClient.on('message', (topic, payload) => {
+        try { handleMqttMsg(JSON.parse(payload.toString())); } catch (_) {}
       });
-      peer.on('error', err => setNetStatus(err.type === 'peer-unavailable' ? 'Комната ' + code + ' не найдена!' : 'Ошибка: ' + err.type, '#ef4444'));
+      mqttClient.on('error', () => {
+        brokerIdx++;
+        setNetStatus('Переключение на резервный сервер...', '#fbbf24');
+      });
     }
 
-    // Check URL for ?room=XXXX invite
-    const urlParams = new URLSearchParams(window.location.search);
-    const inviteCode = urlParams.get('room');
-    if (inviteCode) {
-      const clean = inviteCode.trim().toUpperCase();
+    const urlRoom = new URLSearchParams(window.location.search).get('room');
+    if (urlRoom) {
+      const clean = urlRoom.trim().toUpperCase();
       document.getElementById('inpRoomCode').value = clean;
       document.getElementById('inviteBanner').style.display = 'flex';
-      const btnInv = document.getElementById('btnAutoJoinInvite');
-      btnInv.textContent = `🔗 ВОЙТИ К ДРУГУ (КОД: ${clean})`;
-      btnInv.onclick = () => joinRoom(clean);
+      const b = document.getElementById('btnAutoJoinInvite');
+      b.textContent = `🔗 ВОЙТИ К ДРУГУ (КОД: ${clean})`;
+      b.onclick = () => connectMqtt('client', clean);
     }
 
     // =======================================================================
-    // 11. COMBAT, EXPLOSIONS, CAR & LOCAL DAMAGE
+    // 12. COMBAT, RPG, GRENADE, PHYSGUN & LOCAL DAMAGE
     // =======================================================================
     let grabbedNode = null, grabbedRagdoll = null, grabDist = 4.0;
 
@@ -1753,24 +2020,11 @@
       if (player.hp <= 0) {
         player.alive = false; player.respawnT = 4.0;
         if (player.inCar) exitCar();
-        player.ragdoll = new Ragdoll2(player.rig, player, dir.clone().multiplyScalar(5), false);
+        player.ragdoll = new Ragdoll2(player.rig, player, dir.clone().multiplyScalar(4), -1);
         document.getElementById('respawnBanner').classList.add('visible');
         addKillfeed(`${attackerNick} 🔫 ${S.nick}`);
         syncCamUI();
       }
-    }
-
-    function createExplosion(center, radius = 8.5, dmg = 170, fromNet = false) {
-      sfx('boom', 0.85, center); S.shake = Math.min(0.6, S.shake + 0.38);
-      const fl = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.4, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.78 }));
-      fl.position.copy(center); scene.add(fl); setTimeout(() => scene.remove(fl), 110);
-      spawnPuddle(center.x, center.z, 1.5);
-      npcs.forEach(n => {
-        const p = n.ragdoll ? n.ragdoll.nodes[2].pos : n.pos.clone().setY(1);
-        const d = p.distanceTo(center);
-        if (d < radius && n.alive) n.applyHit('chest', 'torso', dmg * (1 - d / radius), p, p.clone().sub(center).normalize(), 0.5, 0.5, 2);
-      });
-      if (!fromNet && S.netRole !== 'solo') sendToAll({ t: 'boom', x: center.x, y: center.y, z: center.z });
     }
 
     function fireWeapon() {
@@ -1780,19 +2034,34 @@
       if (S.camMode === '1p' && currentFpWep) { muzzle.copy(currentFpWep.muzzleLocal); fpWeaponHolder.localToWorld(muzzle); }
       else if (currentTpWep) { muzzle.copy(currentTpWep.muzzleLocal); currentTpWep.group.localToWorld(muzzle); }
 
-      if (S.weapon === 5) {
+      if (S.weapon === 7) { // PhysGun
         if (grabbedNode) { grabbedNode = null; grabbedRagdoll = null; return 0.2; }
         const hits = new THREE.Raycaster(camera.position, aimDir, 0.2, 22).intersectObjects([...ragdollHitMeshes, ...aliveHitMeshes]);
         if (hits.length) {
           const ud = hits[0].object.userData;
-          if (ud.npc && ud.npc.alive) ud.npc.die(ud.boneName, aimDir, 2, false);
+          if (ud.npc && ud.npc.state === 'alive') ud.npc.enterRagdoll('knockdown', new THREE.Vector3(), -1);
           if (ud.npc && ud.npc.ragdoll) { grabbedRagdoll = ud.npc.ragdoll; grabbedNode = ud.npc.ragdoll.nodes[ud.nodeA || 2]; grabDist = Math.max(2.5, Math.min(12, hits[0].distance)); grabbedRagdoll.wake(); }
         }
         return 0.2;
       }
 
+      if (S.weapon === 5) { // RPG-7
+        bc.recoilZ = 0.24; bc.recoilPitch = 0.26;
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.48, 8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+        m.position.copy(muzzle); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), aimDir); scene.add(m);
+        rockets.push({ mesh: m, vel: aimDir.clone().multiplyScalar(28), life: 4.5 });
+        sfx('shotgun', 0.6); return 0.95;
+      }
+
+      if (S.weapon === 6) { // Frag Grenade
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: 0x3f6212 }));
+        m.position.copy(muzzle); scene.add(m);
+        grenades.push({ mesh: m, vel: aimDir.clone().multiplyScalar(15).add(new THREE.Vector3(0, 4.5, 0)), life: 2.5 });
+        return 0.85;
+      }
+
       muzzleFlash.visible = true; flashLight.intensity = 2.6; flashT = 0.045;
-      if (S.camMode === '1p') { const bf = document.getElementById('bcExposureFlash'); bf.style.opacity = '0.45'; setTimeout(() => bf.style.opacity = '0', 50); }
+      if (S.camMode === '1p') { const bf = document.getElementById('bcExposureFlash'); bf.style.opacity = '0.42'; setTimeout(() => bf.style.opacity = '0', 50); }
 
       const shoot = (dmg, spread, force) => {
         const d = aimDir.clone();
@@ -1800,7 +2069,7 @@
         const hits = new THREE.Raycaster(camera.position, d, 0.15, 150).intersectObjects([...aliveHitMeshes, ...ragdollHitMeshes, ...barrelHitMeshes]);
         const end = hits.length ? hits[0].point : camera.position.clone().addScaledVector(d, 55);
         spawnTracer(muzzle, end);
-        if (S.netRole !== 'solo') sendToAll({ t: 'shot', x1: muzzle.x, y1: muzzle.y, z1: muzzle.z, x2: end.x, y2: end.y, z2: end.z, w: S.weapon });
+        if (S.netRole !== 'solo') sendNet({ t: 'shot', x1: muzzle.x, y1: muzzle.y, z1: muzzle.z, x2: end.x, y2: end.y, z2: end.z, w: S.weapon });
 
         if (hits.length) {
           const h = hits[0], ud = h.object.userData;
@@ -1811,24 +2080,26 @@
             if (ud.barrel.hp <= 0) { ud.barrel.dead = true; scene.remove(ud.barrel.mesh); createExplosion(ud.barrel.mesh.position.clone()); }
           } else if (ud.remotePlayer && S.pvp) {
             const rp = ud.remotePlayer;
-            sendToAll({ t: 'hit_player', targetId: rp.id, attackerNick: S.nick, dmg, cloth: ud.clothKey, u, v, hx: h.point.x, hy: h.point.y, hz: h.point.z, dx: d.x, dy: d.y, dz: d.z });
-            registerClothBlood(rp.rig.cloths[ud.clothKey], u, v, h.point);
+            sendNet({ t: 'hit_player', targetId: rp.id, attackerNick: S.nick, dmg, cloth: ud.clothKey, u, v, hx: h.point.x, hy: h.point.y, hz: h.point.z, dx: d.x, dy: d.y, dz: d.z });
+            paintClothBlood(rp.rig.cloths[ud.clothKey], u, v);
+            attachWoundEmitter(h.object, h.point, d.clone().negate());
             spawnBloodSpray(h.point, d.clone().negate(), 14);
           } else if (ud.isRagdollBone && ud.owner && ud.owner.ragdoll) {
             ud.owner.ragdoll.applyLocalImpulse(ud.nodeA, ud.nodeB, d.clone().multiplyScalar(force));
+            attachWoundEmitter(h.object, h.point, d.clone().negate());
             spawnBloodSpray(h.point, d.clone().negate(), 10);
           } else if (ud.npc) {
-            ud.npc.applyHit(ud.boneName, ud.clothKey, dmg, h.point, d, u, v, S.weapon);
-            if (S.netRole !== 'solo') sendToAll({ t: 'hit_npc', id: ud.npc.id, bone: ud.boneName, cloth: ud.clothKey, dmg, hx: h.point.x, hy: h.point.y, hz: h.point.z, dx: d.x, dy: d.y, dz: d.z, u, v, w: S.weapon });
+            ud.npc.applyHit(ud.boneName, ud.clothKey, dmg, h.point, d, h.object, u, v, S.weapon);
+            if (S.netRole !== 'solo') sendNet({ t: 'hit_npc', id: ud.npc.id, bone: ud.boneName, cloth: ud.clothKey, dmg, hx: h.point.x, hy: h.point.y, hz: h.point.z, dx: d.x, dy: d.y, dz: d.z, u, v, w: S.weapon });
           }
         }
       };
 
       if (S.weapon === 0) { bc.recoilZ = 0.08; bc.recoilPitch = 0.09; slideAnim = 1; shoot(26, 0.008, 4.5); sfx('shot', 0.45); return 0.20; }
       if (S.weapon === 1) { bc.recoilZ = 0.13; bc.recoilPitch = 0.15; slideAnim = 1; shoot(44, 0.009, 7.5); sfx('deagle', 0.58); return 0.30; }
-      if (S.weapon === 2) { bc.recoilZ = 0.18; bc.recoilPitch = 0.22; pumpAnim = 1; for (let i = 0; i < 8; i++) shoot(24, 0.075, 5.5); setTimeout(() => sfx('pump', 0.45), 220); sfx('shotgun', 0.65); return 0.68; }
+      if (S.weapon === 2) { bc.recoilZ = 0.18; bc.recoilPitch = 0.22; pumpAnim = 1; for (let i = 0; i < 8; i++) shoot(22, 0.075, 5.5); setTimeout(() => sfx('pump', 0.45), 220); sfx('shotgun', 0.65); return 0.68; }
       if (S.weapon === 3) { bc.recoilZ = 0.065; bc.recoilPitch = 0.06; slideAnim = 1; shoot(22, 0.022, 4.2); sfx('shot', 0.38); return 0.095; }
-      if (S.weapon === 4) { bc.recoilZ = 0.22; bc.recoilPitch = 0.26; shoot(130, 0.001, 15.0); sfx('sniper', 0.72); return 0.85; }
+      if (S.weapon === 4) { bc.recoilZ = 0.22; bc.recoilPitch = 0.26; shoot(120, 0.001, 14.0); sfx('sniper', 0.72); return 0.85; }
       return 0.2;
     }
 
@@ -1847,7 +2118,7 @@
       if (!player.inCar) return;
       const c = player.inCar;
       player.pos.set(c.grp.position.x + Math.cos(c.yaw) * 2.2, 0, c.grp.position.z - Math.sin(c.yaw) * 2.2);
-      player.inCar = null; drive.gas = drive.brake = drive.left = drive.right = false;
+      player.inCar = null; drive.gas = drive.brake = drive.left = drive.right = drive.drift = false;
       if (engGain) engGain.gain.setTargetAtTime(0, actx.currentTime, 0.08);
       document.getElementById('drivingHud').classList.remove('visible');
       if (!S.inMenu) {
@@ -1859,7 +2130,7 @@
     }
 
     // =======================================================================
-    // 12. UI WIRING & INPUT (ANDROID TOUCH + PC)
+    // 13. UI WIRING & INPUT
     // =======================================================================
     const hotbar = document.getElementById('hotbarStrip');
     WEAPONS.forEach(w => {
@@ -1867,12 +2138,10 @@
       b.textContent = w.name; b.onclick = () => { initAudio(); equipWeapon(w.id); }; hotbar.appendChild(b);
     });
 
-    document.querySelectorAll('#skinSelector .btn').forEach(b => b.onclick = () => {
-      S.skin = b.dataset.skin; document.querySelectorAll('#skinSelector .btn').forEach(x => x.classList.toggle('active', x === b));
-    });
-    document.querySelectorAll('#mapSelector .btn').forEach(b => b.onclick = () => {
-      S.mapId = b.dataset.map; document.querySelectorAll('#mapSelector .btn').forEach(x => x.classList.toggle('active', x === b));
-    });
+    document.querySelectorAll('#skinSelector .btn').forEach(b => b.onclick = () => { S.skin = b.dataset.skin; document.querySelectorAll('#skinSelector .btn').forEach(x => x.classList.toggle('active', x === b)); });
+    document.querySelectorAll('#mapSelector .btn').forEach(b => b.onclick = () => { S.mapId = b.dataset.map; document.querySelectorAll('#mapSelector .btn').forEach(x => x.classList.toggle('active', x === b)); });
+    document.querySelectorAll('#fpsSelector .btn').forEach(b => b.onclick = () => { S.fpsCap = parseInt(b.dataset.fps, 10); document.querySelectorAll('#fpsSelector .btn').forEach(x => x.classList.toggle('active', x === b)); });
+    document.getElementById('btnShadowsMenu').onclick = e => { S.shadows = !S.shadows; renderer.shadowMap.enabled = S.shadows; sunLight.castShadow = S.shadows; e.target.classList.toggle('active', S.shadows); e.target.textContent = S.shadows ? 'Тени: ВКЛ' : 'Тени: ВЫКЛ'; };
 
     function enterGame() {
       initAudio(); S.inMenu = false;
@@ -1904,13 +2173,16 @@
     }
 
     document.getElementById('btnSoloPlay').onclick = () => {
-      S.nick = document.getElementById('inpNick').value.trim() || S.nick;
-      localStorage.setItem('gbx27_nick', S.nick);
-      S.netRole = 'solo'; S.roomCode = '';
-      rebuildLocalSkin(S.skin); loadMap(S.mapId, false); enterGame();
+      S.nick = document.getElementById('inpNick').value.trim() || S.nick; localStorage.setItem('gbx27_nick', S.nick);
+      S.netRole = 'solo'; S.roomCode = ''; rebuildLocalSkin(S.skin); loadMap(S.mapId, false); enterGame();
     };
-    document.getElementById('btnCreateRoom').onclick = createRoom;
-    document.getElementById('btnJoinRoom').onclick = () => joinRoom();
+    document.getElementById('btnCreateRoom').onclick = () => connectMqtt('host', Math.random().toString(36).slice(2, 6).toUpperCase());
+    document.getElementById('btnJoinRoom').onclick = () => {
+      const code = document.getElementById('inpRoomCode').value.trim().toUpperCase();
+      if (code.length < 3) { setNetStatus('Введите 4-значный код!', '#ef4444'); return; }
+      connectMqtt('client', code);
+    };
+
     document.getElementById('btnTopMenu').onclick = openMenu;
     document.getElementById('btnTopSpawn').onclick = () => document.getElementById('spawnDrawer').classList.toggle('open');
     document.getElementById('btnCloseSpawn').onclick = () => document.getElementById('spawnDrawer').classList.remove('open');
@@ -1919,54 +2191,40 @@
     document.getElementById('btnTopRoom').onclick = () => { updateRoomUI(); document.getElementById('roomModal').classList.remove('hidden'); };
     document.getElementById('btnCloseRoom').onclick = () => document.getElementById('roomModal').classList.add('hidden');
 
-    const copyInviteLink = () => {
-      if (!S.roomCode) { showToast('Сначала создайте онлайн-комнату!'); return; }
-      copyText(window.location.origin + window.location.pathname + '?room=' + S.roomCode);
-    };
-    document.getElementById('btnCopyRoomLink').onclick = copyInviteLink;
-    document.getElementById('btnQuickCopy').onclick = copyInviteLink;
-    document.getElementById('btnTogglePvp').onclick = e => {
-      if (S.netRole !== 'host') return;
-      S.pvp = !S.pvp; e.target.classList.toggle('active', S.pvp); e.target.textContent = S.pvp ? 'PvP: ВКЛ' : 'PvP: ВЫКЛ';
-      sendToAll({ t: 'pvp_set', val: S.pvp });
-    };
-    document.querySelectorAll('#hostMapSwitch .btn').forEach(b => b.onclick = () => {
-      if (S.netRole !== 'host') return;
-      loadMap(b.dataset.hm, false); sendToAll({ t: 'map_change', mapId: b.dataset.hm });
-      document.getElementById('roomModal').classList.add('hidden');
-    });
+    const copyInvite = () => { if (!S.roomCode) { showToast('Сначала создайте комнату!'); return; } copyText(window.location.origin + window.location.pathname + '?room=' + S.roomCode); };
+    document.getElementById('btnCopyRoomLink').onclick = copyInvite;
+    document.getElementById('btnQuickCopy').onclick = copyInvite;
+    document.getElementById('btnTogglePvp').onclick = e => { if (S.netRole !== 'host') return; S.pvp = !S.pvp; e.target.classList.toggle('active', S.pvp); e.target.textContent = S.pvp ? 'PvP: ВКЛ' : 'PvP: ВЫКЛ'; sendNet({ t: 'pvp', val: S.pvp }); };
+    document.querySelectorAll('#hostMapSwitch .btn').forEach(b => b.onclick = () => { if (S.netRole !== 'host') return; loadMap(b.dataset.hm, false); sendNet({ t: 'map', mapId: b.dataset.hm }); document.getElementById('roomModal').classList.add('hidden'); });
 
-    // Spawn Buttons (Host spawns locally + broadcasts; Client sends spawn_req)
-    function requestSpawn(kind) {
+    function reqSpawn(kind) {
       const f = new THREE.Vector3(); camera.getWorldDirection(f); f.y = 0; if (f.lengthSq() < 0.01) f.set(0, 0, -1); f.normalize();
-      const p = player.pos.clone().addScaledVector(f, 4.5);
-      if (kind === 'car') { createCarLocal(p.x, p.z, player.camYaw + Math.PI); return; }
-      if (S.netRole === 'client') { sendToAll({ t: 'spawn_req', kind, x: p.x, z: p.z }); }
-      else if (kind === 'barrel') { const b = spawnBarrelLocal(null, p.x, p.z); if (S.netRole === 'host') sendToAll({ t: 'spawn_ok', kind: 'barrel', id: b.id, x: p.x, z: p.z }); }
-      else { const n = spawnNpcLocal(null, kind, p.x, p.z); if (S.netRole === 'host') sendToAll({ t: 'spawn_ok', kind, id: n.id, x: p.x, z: p.z }); }
+      const p = player.pos.clone().addScaledVector(f, 4.8);
+      const id = (kind === 'barrel' ? 'b_' : 'n_') + Math.random().toString(36).slice(2, 6);
+      if (kind === 'barrel') spawnBarrelLocal(id, p.x, p.z);
+      else if (kind === 'suv' || kind === 'sedan') createCarLocal(kind, p.x, p.z, player.camYaw + Math.PI);
+      else spawnNpcLocal(id, kind, p.x, p.z);
+      if (S.netRole !== 'solo') sendNet({ t: 'spawn', kind, id, x: p.x, z: p.z });
       showToast('Создано!');
     }
-    document.getElementById('spScientist').onclick = () => requestSpawn('scientist');
-    document.getElementById('spSoldier').onclick = () => requestSpawn('soldier');
-    document.getElementById('spCivilian').onclick = () => requestSpawn('civilian');
-    document.getElementById('spWorker').onclick = () => requestSpawn('worker');
-    document.getElementById('spBarrel').onclick = () => requestSpawn('barrel');
-    document.getElementById('spCar').onclick = () => requestSpawn('car');
+    document.getElementById('spScientist').onclick = () => reqSpawn('scientist');
+    document.getElementById('spSoldier').onclick = () => reqSpawn('soldier');
+    document.getElementById('spCivilian').onclick = () => reqSpawn('civilian');
+    document.getElementById('spBandit').onclick = () => reqSpawn('bandit');
+    document.getElementById('spBarrel').onclick = () => reqSpawn('barrel');
+    document.getElementById('spSuv').onclick = () => reqSpawn('suv');
+    document.getElementById('spSedan').onclick = () => reqSpawn('sedan');
     document.getElementById('spClean').onclick = () => {
-      for (let i = npcs.length - 1; i >= 0; i--) if (!npcs[i].alive) { npcs[i].destroy(); npcs.splice(i, 1); }
-      bloodPool.clear(); puddlePool.clear(); gibPool.clear(); showToast('Очищено');
+      for (let i = npcs.length - 1; i >= 0; i--) if (npcs[i].state === 'dead') { npcs[i].destroy(); npcs.splice(i, 1); }
+      bloodPool.clear(); puddlePool.clear(); scorchPool.clear(); showToast('Очищено');
     };
 
-    // Chat Submit
     document.getElementById('chatForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const inp = document.getElementById('chatInput'), txt = inp.value.trim(); inp.value = '';
-      if (!txt) return;
-      addChatLine(S.nick, txt);
-      if (S.netRole !== 'solo') sendToAll({ t: 'chat', nick: S.nick, text: txt });
+      e.preventDefault(); const inp = document.getElementById('chatInput'), txt = inp.value.trim(); inp.value = '';
+      if (!txt) return; addChatLine(S.nick, txt);
+      if (S.netRole !== 'solo') sendNet({ t: 'chat', nick: S.nick, text: txt });
     });
 
-    // Driving Controls
     document.getElementById('enterCarBtn').onclick = () => { if (nearestCar) enterCar(nearestCar); };
     document.getElementById('btnExitCar').onclick = exitCar;
     document.getElementById('btnCarHorn').onclick = () => sfx('horn', 0.6);
@@ -1977,9 +2235,9 @@
       el.addEventListener('touchstart', on, { passive: false }); el.addEventListener('touchend', off, { passive: false });
       el.addEventListener('mousedown', on); window.addEventListener('mouseup', () => { drive[k] = false; });
     }
-    bindHold('btnGas', 'gas'); bindHold('btnBrake', 'brake'); bindHold('btnSteerL', 'left'); bindHold('btnSteerR', 'right');
+    bindHold('btnGas', 'gas'); bindHold('btnBrake', 'brake'); bindHold('btnSteerL', 'left'); bindHold('btnSteerR', 'right'); bindHold('btnDrift', 'drift');
 
-    // Keyboard & Mouse
+    // Keyboard & Mouse & Touch
     function isUi(t) { return !!(t && t.closest && t.closest('.hud, .overlay, .touch-ui, button, input')); }
     const keys = {};
     let fireHeld = false, rightDrag = false, lastMouse = { x: 0, y: 0 };
@@ -1993,7 +2251,7 @@
       if (e.code === 'KeyV') { S.camMode = S.camMode === '1p' ? '3p' : '1p'; syncCamUI(); }
       if (e.code === 'KeyE') { if (player.inCar) exitCar(); else if (nearestCar) enterCar(nearestCar); }
       if (e.code === 'KeyR') { pumpAnim = 1; equipAnim = 0.6; sfx('pump', 0.45); }
-      if (e.code.startsWith('Digit')) { const n = parseInt(e.code.slice(5), 10) - 1; if (n >= 0 && n <= 5) equipWeapon(n); }
+      if (e.code.startsWith('Digit')) { const n = parseInt(e.code.slice(5), 10) - 1; if (n >= 0 && n <= 7) equipWeapon(n); }
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
@@ -2018,7 +2276,6 @@
     });
     viewport.addEventListener('contextmenu', e => e.preventDefault());
 
-    // Android Touch Joystick + Swipe Look + Fire-with-Drag
     const joy = { x: 0, y: 0, id: null };
     const joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
     function updJoy(t) {
@@ -2044,13 +2301,10 @@
     }, { passive: true });
     viewport.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; });
 
-    // Fire button supports simultaneous camera drag while holding!
     let fireTouchId = null, fireLast = { x: 0, y: 0 };
     const tFire = document.getElementById('tFire');
     tFire.addEventListener('touchstart', e => { e.preventDefault(); initAudio(); fireHeld = true; fireTouchId = e.changedTouches[0].identifier; fireLast = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY }; }, { passive: false });
-    tFire.addEventListener('touchmove', e => {
-      for (const t of e.changedTouches) if (t.identifier === fireTouchId) { applyLook(t.clientX - fireLast.x, t.clientY - fireLast.y); fireLast = { x: t.clientX, y: t.clientY }; }
-    }, { passive: true });
+    tFire.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === fireTouchId) { applyLook(t.clientX - fireLast.x, t.clientY - fireLast.y); fireLast = { x: t.clientX, y: t.clientY }; } }, { passive: true });
     tFire.addEventListener('touchend', () => { fireHeld = false; fireTouchId = null; });
 
     document.getElementById('tSprintBtn').onclick = e => { S.sprintToggle = !S.sprintToggle; e.target.style.borderColor = S.sprintToggle ? '#22c55e' : ''; };
@@ -2060,7 +2314,7 @@
     document.getElementById('tCam').onclick = () => { S.camMode = S.camMode === '1p' ? '3p' : '1p'; syncCamUI(); };
 
     // =======================================================================
-    // 13. MAIN ANIMATION LOOP
+    // 14. MAIN ANIMATION LOOP
     // =======================================================================
     loadMap('field', false);
     equipWeapon(0);
@@ -2069,8 +2323,11 @@
 
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+      const minInt = 1000 / S.fpsCap;
+      const elapsed = now - lastT;
+      if (elapsed < minInt - 1) return;
       lastT = now;
+      const dt = Math.min(0.05, Math.max(0.001, elapsed / 1000));
 
       try {
         if (!S.inMenu && S.camMode === '1p' && !player.inCar) {
@@ -2078,11 +2335,11 @@
           document.getElementById('bcTime').textContent = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${p3(d.getMilliseconds())}`;
         }
 
-        updateClothDrips(dt);
+        updateBloodSystems(dt);
         for (let i = 0; i < npcs.length; i++) npcs[i].update(dt, S.netRole === 'client');
 
-        // Smooth interpolation for Remote Players
-        remotePlayers.forEach(rp => {
+        remotePlayers.forEach((rp, id) => {
+          if (now - rp.lastSeen > 12000) { removeRemote(id); return; }
           if (rp.alive) {
             const dist = rp.pos.distanceTo(rp.targetPos);
             rp.pos.lerp(rp.targetPos, Math.min(1, dt * 12));
@@ -2090,11 +2347,8 @@
             while (diff > Math.PI) diff -= 6.28318; while (diff < -Math.PI) diff += 6.28318;
             rp.yaw += diff * Math.min(1, dt * 12);
             rp.rig.root.position.copy(rp.pos); rp.rig.root.rotation.y = rp.yaw;
-            if (dist > 0.04) {
-              rp.phase += dt * 12; const s = Math.sin(rp.phase) * 0.55;
-              rp.rig.legL.hip.rotation.x = s; rp.rig.legR.hip.rotation.x = -s;
-            }
-          } else if (rp.ragdoll) rp.ragdoll.step(dt);
+            if (dist > 0.04) { rp.phase += dt * 12; const s = Math.sin(rp.phase) * 0.55; rp.rig.legL.hip.rotation.x = s; rp.rig.legR.hip.rotation.x = -s; }
+          } else if (rp.ragdoll) rp.ragdoll.step(dt, false);
         });
 
         if (S.inMenu) {
@@ -2106,19 +2360,16 @@
           return;
         }
 
-        // Local Player Respawn
         if (!player.alive) {
           player.respawnT -= dt;
           document.getElementById('respawnText').textContent = `Возрождение через ${Math.ceil(player.respawnT)} сек...`;
-          if (player.ragdoll) player.ragdoll.step(dt);
+          if (player.ragdoll) player.ragdoll.step(dt, false);
           if (player.respawnT <= 0) {
             player.alive = true; player.hp = 100;
             if (player.ragdoll) { player.ragdoll.destroy(); player.ragdoll = null; }
             player.pos.set((Math.random() - 0.5) * 12, 0, 10);
-            document.getElementById('hpFill').style.width = '100%';
-            document.getElementById('hpNum').textContent = '100';
-            document.getElementById('respawnBanner').classList.remove('visible');
-            syncCamUI();
+            document.getElementById('hpFill').style.width = '100%'; document.getElementById('hpNum').textContent = '100';
+            document.getElementById('respawnBanner').classList.remove('visible'); syncCamUI();
           }
           renderer.render(scene, camera);
           return;
@@ -2129,10 +2380,12 @@
           const c = player.inCar;
           const gas = drive.gas || keys['KeyW'], brk = drive.brake || keys['KeyS'];
           const lft = drive.left || keys['KeyA'], rgt = drive.right || keys['KeyD'];
-          if (gas) c.speed = Math.min(28, c.speed + 20 * dt);
+          const drf = drive.drift || keys['Space'];
+          if (gas) c.speed = Math.min(c.type === 'sedan' ? 32 : 26, c.speed + 22 * dt);
           else if (brk) c.speed = Math.max(-10, c.speed - 24 * dt);
           else c.speed *= Math.pow(0.45, dt);
-          if (Math.abs(c.speed) > 0.25) c.yaw += ((lft ? 1 : 0) - (rgt ? 1 : 0)) * 2.2 * dt * Math.sign(c.speed);
+          if (drf && Math.abs(c.speed) > 4) c.speed *= Math.pow(0.65, dt);
+          if (Math.abs(c.speed) > 0.25) c.yaw += ((lft ? 1 : 0) - (rgt ? 1 : 0)) * (drf ? 2.8 : 2.1) * dt * Math.sign(c.speed);
           c.grp.rotation.y = c.yaw; c.wheels.forEach(w => w.rotation.x += c.speed * dt * 2.2);
           const vx = Math.sin(c.yaw) * c.speed, vz = Math.cos(c.yaw) * c.speed;
           c.grp.position.x = Math.max(-mapHalf + 2, Math.min(mapHalf - 2, c.grp.position.x + vx * dt));
@@ -2140,16 +2393,20 @@
           player.pos.copy(c.grp.position);
           document.getElementById('speedVal').textContent = Math.round(Math.abs(c.speed) * 3.6);
           if (engOsc && engGain) { engOsc.frequency.setTargetAtTime(52 + Math.abs(c.speed) * 6, actx.currentTime, 0.05); engGain.gain.setTargetAtTime(0.1, actx.currentTime, 0.05); }
-          if (Math.abs(c.speed) > 3) {
-            npcs.forEach(n => { if (n.alive && n.pos.distanceTo(c.grp.position) < 2.2) n.applyHit('chest', 'torso', Math.abs(c.speed) * 10, n.pos.clone().setY(1), new THREE.Vector3(vx, 3, vz).normalize(), 0.5, 0.5, 2); });
+
+          // RUN OVER NPC -> FLY OVER THE CAR ROOF!
+          if (Math.abs(c.speed) > 2.5) {
+            const frontPt = c.grp.position.clone().add(new THREE.Vector3(Math.sin(c.yaw) * (c.len * 0.45), 0, Math.cos(c.yaw) * (c.len * 0.45)));
+            npcs.forEach(n => {
+              if (n.pos.distanceTo(frontPt) < 1.85) n.hitByCar(c, Math.abs(c.speed));
+            });
           }
-          camera.position.lerp(c.grp.position.clone().add(new THREE.Vector3(-Math.sin(c.yaw) * 7, 3.0, -Math.cos(c.yaw) * 7)), 0.2);
+          camera.position.lerp(c.grp.position.clone().add(new THREE.Vector3(-Math.sin(c.yaw) * 7.2, 3.1, -Math.cos(c.yaw) * 7.2)), 0.2);
           camera.lookAt(c.grp.position.x + Math.sin(c.yaw) * 6, 1.2, c.grp.position.z + Math.cos(c.yaw) * 6);
           laserLine.visible = false; laserDot.visible = false;
         } else {
-          if (S.netRole === 'client' && cars[0]) {
-            cars[0].grp.position.lerp(cars[0].netPos, Math.min(1, dt * 10));
-            cars[0].grp.rotation.y = cars[0].netYaw;
+          if (S.netRole === 'client') {
+            cars.forEach(c => { c.grp.position.lerp(c.netPos, Math.min(1, dt * 10)); c.grp.rotation.y = c.netYaw; });
           }
           nearestCar = null; let bd = 5;
           for (const c of cars) { const d = c.grp.position.distanceTo(player.pos); if (d < bd) { bd = d; nearestCar = c; } }
@@ -2184,7 +2441,6 @@
           player.rig.legL.knee.rotation.x = Math.max(0.06, pc < 0 ? -pc * 0.9 : 0.08);
           player.rig.legR.knee.rotation.x = Math.max(0.06, pc > 0 ? pc * 0.9 : 0.08);
 
-          // Bodycam Inertia & Camera
           if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 1.6);
           const sx = (Math.random() - 0.5) * S.shake, sy = (Math.random() - 0.5) * S.shake;
           const dYaw = player.camYaw - bc.prevYaw, dPitch = player.camPitch - bc.prevPitch;
@@ -2227,11 +2483,9 @@
             camera.up.set(0, 1, 0); camera.position.set(cPos.x + sx, cPos.y + sy, cPos.z);
             const aimWorld = pivot.clone().add(sh).addScaledVector(lookDir, 28);
             camera.lookAt(aimWorld);
-            player.rig.root.updateMatrixWorld(true);
-            player.rig.tpWeaponPivot.lookAt(aimWorld);
+            player.rig.root.updateMatrixWorld(true); player.rig.tpWeaponPivot.lookAt(aimWorld);
           }
 
-          // Tactical Red Laser
           if (currentFpWep && S.weapon <= 4) {
             camera.updateMatrixWorld(true);
             const mW = new THREE.Vector3();
@@ -2258,35 +2512,72 @@
 
         if (flashT > 0) { flashT -= dt; if (flashT <= 0) { muzzleFlash.visible = false; flashLight.intensity = 0; } }
 
-        // Network 20Hz Sync
+        // MQTT Network 15Hz Sync
         if (S.netRole !== 'solo') {
-          netSyncAccum += dt; pingAccum += dt;
-          if (netSyncAccum >= 0.05) {
+          netSyncAccum += dt;
+          if (netSyncAccum >= 0.066) {
             netSyncAccum = 0;
-            sendToAll({ t: 'p_state', id: S.myId, x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.bodyYaw, p: player.camPitch, w: S.weapon });
+            sendNet({ t: 'p', n: S.nick, sk: S.skin, x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2), yaw: +player.bodyYaw.toFixed(2), w: S.weapon });
             if (S.netRole === 'host') {
-              sendToAll({
-                t: 'world_snap',
-                npcs: npcs.filter(n => n.alive).map(n => ({ id: n.id, x: n.pos.x, z: n.pos.z, yaw: n.yaw })),
-                car: cars[0] ? { x: cars[0].grp.position.x, z: cars[0].grp.position.z, yaw: cars[0].yaw } : null
+              sendNet({
+                t: 'world',
+                npcs: npcs.filter(n => n.state === 'alive').map(n => ({ id: n.id, x: +n.pos.x.toFixed(2), z: +n.pos.z.toFixed(2), yaw: +n.yaw.toFixed(2) })),
+                cars: cars.map(c => ({ x: +c.grp.position.x.toFixed(2), z: +c.grp.position.z.toFixed(2), yaw: +c.yaw.toFixed(2) }))
               });
             }
           }
-          if (pingAccum >= 2.0) { pingAccum = 0; sendToAll({ t: 'ping', ts: performance.now() }); }
         }
 
-        // Pooled Particles
+        // Rockets & Grenades
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i]; r.life -= dt; r.mesh.position.addScaledVector(r.vel, dt);
+          if (Math.random() < 0.7) smokePool.spawn(r.mesh.position, new THREE.Vector3(0, 0.5, 0), 0.5, 0.45, 0x9ca3af);
+          const p = r.mesh.position;
+          let hit = r.life <= 0 || p.y <= 0.12 || Math.abs(p.x) >= mapHalf || Math.abs(p.z) >= mapHalf;
+          if (!hit) for (const n of npcs) if (n.pos.distanceTo(p) < 1.35) { hit = true; break; }
+          if (hit) { createExplosion(p.clone()); scene.remove(r.mesh); rockets.splice(i, 1); }
+        }
+        for (let i = grenades.length - 1; i >= 0; i--) {
+          const g = grenades[i]; g.life -= dt; g.vel.y -= 18 * dt; g.mesh.position.addScaledVector(g.vel, dt);
+          if (g.mesh.position.y < 0.08) { g.mesh.position.y = 0.08; g.vel.y *= -0.45; g.vel.x *= 0.72; g.vel.z *= 0.72; }
+          if (g.life <= 0) { createExplosion(g.mesh.position.clone()); scene.remove(g.mesh); grenades.splice(i, 1); }
+        }
+
+        // Update Explosion Effects (Shockwave Rings, Lights, Fireballs, Smoke, Sparks, Blood)
+        for (let i = shockRings.length - 1; i >= 0; i--) {
+          const sr = shockRings[i]; sr.life -= dt;
+          const k = 1 - sr.life / sr.maxLife;
+          sr.mesh.scale.setScalar(1 + k * sr.maxScale);
+          sr.mesh.material.opacity = Math.max(0, (1 - k) * 0.85);
+          if (sr.life <= 0) { scene.remove(sr.mesh); sr.mesh.geometry.dispose(); shockRings.splice(i, 1); }
+        }
+        for (let i = expLights.length - 1; i >= 0; i--) {
+          const el = expLights[i]; el.life -= dt;
+          el.light.intensity = Math.max(0, (el.life / el.maxLife) * 6.5 * (0.8 + Math.random() * 0.4));
+          if (el.life <= 0) { scene.remove(el.light); expLights.splice(i, 1); }
+        }
+        for (const it of firePool.items) {
+          if (!it.active) continue;
+          it.life -= dt; it.mesh.position.addScaledVector(it.vel, dt); it.vel.multiplyScalar(0.94);
+          it.mesh.scale.addScalar(dt * 2.2); it.mesh.material.opacity = Math.max(0, (it.life / it.maxLife) * 0.9);
+          if (it.life <= 0) { it.active = false; it.mesh.visible = false; }
+        }
+        for (const it of smokePool.items) {
+          if (!it.active) continue;
+          it.life -= dt; it.mesh.position.addScaledVector(it.vel, dt); it.vel.multiplyScalar(0.96);
+          it.mesh.scale.addScalar(dt * 1.4); it.mesh.material.opacity = Math.max(0, (it.life / it.maxLife) * 0.7);
+          if (it.life <= 0) { it.active = false; it.mesh.visible = false; }
+        }
+        for (const it of sparkPool.items) {
+          if (!it.active) continue;
+          it.life -= dt; it.vel.y -= 18 * dt; it.mesh.position.addScaledVector(it.vel, dt);
+          if (it.mesh.position.y < 0.04) { it.mesh.position.y = 0.04; it.vel.y *= -0.45; it.vel.x *= 0.7; it.vel.z *= 0.7; }
+          if (it.life <= 0) { it.active = false; it.mesh.visible = false; }
+        }
         for (const it of bloodPool.items) {
           if (!it.active) continue;
           it.life -= dt; it.vel.y -= 16 * dt; it.mesh.position.addScaledVector(it.vel, dt);
           if (it.mesh.position.y < 0.03) { spawnPuddle(it.mesh.position.x, it.mesh.position.z, 0.14 + Math.random() * 0.16); it.life = 0; }
-          if (it.life <= 0) { it.active = false; it.mesh.visible = false; }
-        }
-        for (const it of gibPool.items) {
-          if (!it.active) continue;
-          it.life -= dt; it.vel.y -= 17 * dt; it.mesh.position.addScaledVector(it.vel, dt);
-          it.mesh.rotation.x += it.rot.x * dt; it.mesh.rotation.y += it.rot.y * dt;
-          if (it.mesh.position.y < 0.06) { it.mesh.position.y = 0.06; it.vel.y *= -0.35; it.vel.x *= 0.72; it.vel.z *= 0.72; }
           if (it.life <= 0) { it.active = false; it.mesh.visible = false; }
         }
         for (let i = tracers.length - 1; i >= 0; i--) {
@@ -2300,7 +2591,7 @@
         if (now - fpsTimer >= 500) {
           const fps = Math.round(fpsFrames * 1000 / (now - fpsTimer));
           fpsFrames = 0; fpsTimer = now;
-          const netTxt = S.netRole === 'solo' ? 'Соло' : `${1 + remotePlayers.size} игр. • ${S.ping}мс`;
+          const netTxt = S.netRole === 'solo' ? 'Соло' : `Онлайн: ${1 + remotePlayers.size} игр.`;
           document.getElementById('hudStats').textContent = `${fps} FPS • ${netTxt}`;
         }
       } catch (err) {
