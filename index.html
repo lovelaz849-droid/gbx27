@@ -3,275 +3,681 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>BODYCAM // NIGHT OPS</title>
+<title>People Playground // Offline 2D Sandbox</title>
 <style>
   :root {
-    --red: #ff2e3b;
-    --bg: rgba(8, 10, 12, 0.88);
-    --line: rgba(255, 255, 255, 0.14);
-    --text: #e9edf0;
-    --muted: #8b959e;
+    --bg: #0c0e11;
+    --panel: #14181e;
+    --panel-2: #1b2028;
+    --line: #2a313c;
+    --text: #e6ebf0;
+    --muted: #8b96a5;
+    --accent: #e04848;
+    --accent-2: #4aa3ff;
   }
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #050607; color: var(--text); font-family: "Courier New", monospace; touch-action: none; }
-  #gameCanvas { display: block; width: 100%; height: 100%; }
-
-  /* BODYCAM OVERLAY */
-  #camOverlay {
-    position: fixed; inset: 0; pointer-events: none; z-index: 5;
-    background: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.42) 82%, rgba(0,0,0,0.88) 100%);
-    box-shadow: inset 0 0 90px rgba(0,0,0,0.75);
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    touch-action: none; user-select: none; -webkit-user-select: none;
   }
-  #camOverlay::before {
-    content: ""; position: absolute; inset: -10%; opacity: 0.085; pointer-events: none;
-    background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0, #000 1px, transparent 2px);
-    background-size: 6px 6px;
-    animation: grainShift 0.18s steps(2) infinite;
+  #app { display: grid; grid-template-columns: 230px 1fr 240px; grid-template-rows: 48px 1fr; width: 100%; height: 100%; }
+  #topbar {
+    grid-column: 1 / -1; background: var(--panel); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 6px; padding: 0 8px; overflow-x: auto; z-index: 20;
   }
-  #scanlines {
-    position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0.12;
-    background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.5) 3px);
-  }
-  @keyframes grainShift {
-    0% { transform: translate(0, 0); }
-    50% { transform: translate(-1.5%, 1.2%); }
-    100% { transform: translate(1.2%, -1.5%); }
-  }
-  #damageFlash {
-    position: fixed; inset: 0; pointer-events: none; z-index: 7; opacity: 0;
-    background: radial-gradient(circle at center, transparent 35%, rgba(190, 12, 22, 0.78) 100%);
-    transition: opacity 0.12s ease-out;
-  }
-  #hitMarker {
-    position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%) scale(0.8);
-    pointer-events: none; z-index: 8; opacity: 0; transition: opacity 0.08s;
-  }
-  #hitMarker::before, #hitMarker::after {
-    content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; background: #fff;
-  }
-  #hitMarker::before { transform: translate(-50%, -50%) rotate(45deg); }
-  #hitMarker::after { transform: translate(-50%, -50%) rotate(-45deg); }
-  #hitMarker.head::before, #hitMarker.head::after { background: var(--red); }
-
-  /* HUD */
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
-  .recBlock { position: absolute; top: 18px; left: 22px; font-size: 13px; letter-spacing: 1px; text-shadow: 0 1px 4px #000; line-height: 1.45; }
-  .recDot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--red); margin-right: 7px; animation: blink 1s infinite; box-shadow: 0 0 8px var(--red); }
-  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
-  .camMetaRight { position: absolute; top: 18px; right: 22px; text-align: right; font-size: 12px; color: #d5dce2; text-shadow: 0 1px 4px #000; line-height: 1.45; }
-  .statusBottom {
-    position: absolute; bottom: 20px; left: 22px; right: 22px;
-    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
-  }
-  .hudCard {
-    background: rgba(8,10,12,0.52); border: 1px solid rgba(255,255,255,0.16);
-    padding: 8px 12px; backdrop-filter: blur(4px); text-shadow: 0 1px 3px #000;
-  }
-  .hpBarWrap { width: 170px; height: 8px; background: rgba(255,255,255,0.12); margin-top: 5px; overflow: hidden; }
-  #hpBar { width: 100%; height: 100%; background: #e8ecef; transition: width 0.12s, background 0.2s; }
-  #crosshair {
-    position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%;
-    transform: translate(-50%, -50%); background: rgba(255,255,255,0.72);
-    box-shadow: 0 0 4px #000; pointer-events: none; z-index: 9; transition: opacity 0.12s;
-  }
-  .topActionBtns {
-    position: fixed; top: 56px; right: 20px; z-index: 15; display: none; gap: 8px;
-  }
-  .miniBtn {
-    pointer-events: auto; background: rgba(10,12,15,0.72); border: 1px solid var(--line);
-    color: var(--text); padding: 6px 10px; font-family: inherit; font-size: 11px; cursor: pointer;
-  }
-  .miniBtn:hover { border-color: #fff; }
-
-  /* MENUS */
-  .screen {
-    position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(14,17,21,0.78), rgba(5,6,7,0.94));
-    padding: 16px;
-  }
-  .panel {
-    width: min(560px, 100%); background: var(--bg); border: 1px solid var(--line);
-    padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.65); max-height: 92vh; overflow-y: auto;
-  }
-  h1 { font-size: 28px; letter-spacing: 3px; margin-bottom: 4px; }
-  .sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; letter-spacing: 1px; }
-  .btnRow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  #topbar::-webkit-scrollbar { display: none; }
+  .brand { font-weight: 700; font-size: 13px; letter-spacing: 1px; color: #fff; margin-right: 6px; white-space: nowrap; }
+  .sep { width: 1px; height: 24px; background: var(--line); margin: 0 2px; flex: 0 0 auto; }
+  button, select, input[type="range"] { font-family: inherit; }
   .btn {
-    flex: 1 1 140px; padding: 11px 14px; background: rgba(255,255,255,0.06); color: var(--text);
-    border: 1px solid var(--line); font-family: inherit; font-size: 13px; letter-spacing: 1px;
-    cursor: pointer; transition: background 0.12s, border-color 0.12s;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    padding: 6px 9px; font-size: 11px; border-radius: 4px; cursor: pointer; white-space: nowrap;
   }
-  .btn:hover { background: rgba(255,255,255,0.14); border-color: #fff; }
-  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: bold; }
-  .btn.primary:hover { background: #ff4752; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-  .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
-  .field select, .field input[type=range] {
-    width: 100%; background: #101316; color: var(--text); border: 1px solid var(--line); padding: 6px; font-family: inherit;
-  }
-  .keysHint { margin-top: 14px; font-size: 11px; color: var(--muted); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 10px; }
-  .weaponPick { display: flex; gap: 8px; margin-top: 8px; }
-  .weaponPick button {
-    flex: 1; padding: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--line);
-    color: var(--text); font-family: inherit; font-size: 12px; cursor: pointer;
-  }
-  .weaponPick button.active { border-color: var(--red); background: rgba(255,46,59,0.18); }
+  .btn:hover { border-color: #4f5b6d; }
+  .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  /* MOBILE CONTROLS */
-  #mobileControls { position: fixed; inset: 0; z-index: 20; display: none; pointer-events: none; }
-  #joyZone {
-    position: absolute; left: 18px; bottom: 28px; width: 130px; height: 130px;
-    border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.24);
-    pointer-events: auto;
+  #leftPanel, #rightPanel {
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; z-index: 15;
   }
-  #joyKnob {
-    position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%;
-    transform: translate(-50%, -50%); background: rgba(255,255,255,0.34); border: 1px solid rgba(255,255,255,0.5);
+  #rightPanel { border-right: none; border-left: 1px solid var(--line); }
+  .secTitle { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-top: 4px; }
+  .toolGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .toolBtn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    padding: 7px 6px; font-size: 11px; border-radius: 4px; cursor: pointer; text-align: left;
   }
-  #lookZone { position: absolute; right: 0; top: 0; width: 55%; height: 100%; pointer-events: auto; }
-  .touchBtns {
-    position: absolute; right: 16px; bottom: 24px; display: grid;
-    grid-template-columns: repeat(3, 58px); gap: 8px; pointer-events: auto;
+  .toolBtn.active { border-color: var(--accent); background: rgba(224,72,72,0.2); color: #fff; }
+  .spawnBtn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    padding: 7px 8px; font-size: 11px; border-radius: 4px; cursor: pointer; text-align: left;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .tBtn {
-    height: 52px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(12,15,18,0.58); color: #fff; font-family: inherit; font-size: 11px; font-weight: bold;
-    display: flex; align-items: center; justify-content: center;
+  .spawnBtn:hover { border-color: var(--accent-2); }
+
+  #canvasWrap { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  #simCanvas { display: block; width: 100%; height: 100%; }
+  #hudInfo {
+    position: absolute; left: 10px; bottom: 10px; pointer-events: none;
+    background: rgba(12,14,17,0.78); border: 1px solid var(--line); padding: 6px 9px;
+    border-radius: 4px; font-size: 11px; color: var(--muted); line-height: 1.45;
   }
-  .tBtn.fire { background: rgba(255,46,59,0.55); border-color: rgba(255,90,100,0.9); }
-  .tBtn.active { background: rgba(255,255,255,0.28); }
-  @media (max-width: 720px) {
-    .grid2 { grid-template-columns: 1fr; }
-    .hpBarWrap { width: 120px; }
+  .modal {
+    position: fixed; right: 250px; top: 56px; width: 290px; max-width: calc(100vw - 24px);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    padding: 12px; z-index: 40; display: none; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .modal.open { display: block; }
+  .row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 9px; font-size: 11px; }
+  .row label { display: flex; justify-content: space-between; color: var(--muted); }
+  .propBox { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 8px; font-size: 11px; line-height: 1.5; }
+  .mobileDrawerToggle { display: none; }
+
+  @media (max-width: 900px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: 48px 1fr; }
+    #leftPanel, #rightPanel {
+      position: fixed; top: 48px; bottom: 0; width: 230px; display: none;
+    }
+    #leftPanel { left: 0; }
+    #rightPanel { right: 0; }
+    #leftPanel.open, #rightPanel.open { display: flex; }
+    .mobileDrawerToggle { display: inline-block; }
+    .modal { right: 12px; left: 12px; width: auto; }
   }
 </style>
 </head>
 <body>
-<canvas id="gameCanvas"></canvas>
-<div id="camOverlay"></div>
-<div id="scanlines"></div>
-<div id="damageFlash"></div>
-<div id="crosshair"></div>
-<div id="hitMarker"></div>
+<div id="app">
+  <header id="topbar">
+    <span class="brand">PPG 2D</span>
+    <button class="btn mobileDrawerToggle" id="btnToggleLeft">Предметы</button>
+    <button class="btn" id="btnPause">Пауза</button>
+    <button class="btn" id="btnStep">+Шаг</button>
+    <button class="btn" id="btnResetCam">Камера</button>
+    <button class="btn" id="btnClear">Очистить</button>
+    <div class="sep"></div>
+    <button class="btn" id="btnPhysicsModal">Физика</button>
+    <button class="btn" id="btnSaveScene">Сохранить</button>
+    <button class="btn" id="btnLoadScene">Загрузить</button>
+    <button class="btn mobileDrawerToggle" id="btnToggleRight">Инспектор</button>
+  </header>
 
-<!-- HUD -->
-<div id="hud">
-  <div class="recBlock">
-    <div><span class="recDot"></span>REC <span id="recTime">00:00:00</span></div>
-    <div id="camStamp">AXON BODY 4 // 2026-12-25</div>
-    <div id="killsHud">TARGETS: 0 / 0</div>
-  </div>
-  <div class="camMetaRight">
-    <div>BAT 84% // 1080P 60FPS</div>
-    <div id="posHud">FLOOR 1</div>
-    <div id="stanceHud">STAND</div>
-  </div>
-  <div class="statusBottom">
-    <div class="hudCard">
-      <div style="font-size:11px;color:#b4bec7;">HEALTH <span id="hpVal" style="color:#fff;font-weight:bold;">100</span></div>
-      <div class="hpBarWrap"><div id="hpBar"></div></div>
+  <aside id="leftPanel">
+    <div class="secTitle">Инструменты</div>
+    <div class="toolGrid" id="toolGrid"></div>
+
+    <div class="secTitle">Персонажи</div>
+    <button class="spawnBtn" data-spawn="human"><span>Манекен (Ragdoll)</span><span>16 ч.</span></button>
+
+    <div class="secTitle">Объекты</div>
+    <button class="spawnBtn" data-spawn="crate"><span>Ящик</span><span>Дерево</span></button>
+    <button class="spawnBtn" data-spawn="barrel"><span>Бочка</span><span>Металл</span></button>
+    <button class="spawnBtn" data-spawn="table"><span>Стол</span><span>Мебель</span></button>
+    <button class="spawnBtn" data-spawn="chair"><span>Стул</span><span>Мебель</span></button>
+    <button class="spawnBtn" data-spawn="beam"><span>Балка</span><span>Каркас</span></button>
+    <button class="spawnBtn" data-spawn="glass"><span>Стекло</span><span>Хрупкое</span></button>
+    <button class="spawnBtn" data-spawn="stone"><span>Камень</span><span>Тяжёлый</span></button>
+    <button class="spawnBtn" data-spawn="ball"><span>Шарик</span><span>Упругий</span></button>
+
+    <div class="secTitle">Связи и механизмы</div>
+    <button class="spawnBtn" data-spawn="rope"><span>Верёвка</span><span>Трос</span></button>
+    <button class="spawnBtn" data-spawn="chain"><span>Цепь</span><span>Звенья</span></button>
+    <button class="spawnBtn" data-spawn="spring"><span>Пружина</span><span>Упругая</span></button>
+    <button class="spawnBtn" data-spawn="piston"><span>Поршень</span><span>Механизм</span></button>
+  </aside>
+
+  <main id="canvasWrap">
+    <canvas id="simCanvas"></canvas>
+    <div id="hudInfo"></div>
+  </main>
+
+  <aside id="rightPanel">
+    <div class="secTitle">Выделение</div>
+    <div class="propBox" id="selectionInfo">Ничего не выбрано</div>
+    <div class="toolGrid">
+      <button class="btn" id="btnCopy">Копировать</button>
+      <button class="btn" id="btnPaste">Вставить</button>
+      <button class="btn" id="btnFreezeSel">Заморозить</button>
+      <button class="btn" id="btnDeleteSel">Удалить</button>
     </div>
-    <div class="hudCard" style="text-align:right;">
-      <div id="weaponName" style="font-size:11px;color:#b4bec7;">GLOCK-17</div>
-      <div style="font-size:22px;font-weight:bold;"><span id="ammoMag">17</span><span style="font-size:13px;color:#99a4ae;"> / <span id="ammoRes">68</span></span></div>
-      <div id="reloadText" style="font-size:10px;color:#ff4752;height:12px;"></div>
+    <div class="secTitle">Быстрые действия</div>
+    <button class="btn" id="btnHealAll">Восстановить HP</button>
+    <button class="btn" id="btnUnlinkSel">Снять связи</button>
+    <div class="secTitle">Подсказка</div>
+    <div class="propBox" style="color:var(--muted);">
+      ПК: ЛКМ — инструмент, ПКМ / колёсико — камера и зум, Ctrl+C/V — копия/вставка, Space — пауза.<br>
+      Телефон: 1 палец — инструмент, 2 пальца — панорама и зум.
     </div>
-  </div>
+  </aside>
 </div>
 
-<div class="topActionBtns" id="topBtns">
-  <button class="miniBtn" id="btnFullscreenHud">FULLSCREEN</button>
-  <button class="miniBtn" id="btnPause">MENU</button>
-</div>
-
-<!-- MOBILE CONTROLS -->
-<div id="mobileControls">
-  <div id="lookZone"></div>
-  <div id="joyZone"><div id="joyKnob"></div></div>
-  <div class="touchBtns">
-    <button class="tBtn" id="tAim">AIM</button>
-    <button class="tBtn" id="tJump">JUMP</button>
-    <button class="tBtn" id="tReload">R</button>
-    <button class="tBtn" id="tCrouch">CTRL</button>
-    <button class="tBtn" id="tSwap">SWAP</button>
-    <button class="tBtn fire" id="tFire">FIRE</button>
+<div class="modal" id="physicsModal">
+  <div class="secTitle" style="margin-bottom:8px;">Настройки физики и графики</div>
+  <div class="row">
+    <label><span>Гравитация</span><span id="lblGrav">980</span></label>
+    <input type="range" id="rngGrav" min="0" max="2200" step="20" value="980" />
   </div>
-</div>
-
-<!-- MAIN MENU -->
-<div class="screen" id="menuScreen">
-  <div class="panel">
-    <h1>BODYCAM // OPS</h1>
-    <div class="sub">TACTICAL SINGLE-FILE FPS · PROCEDURAL PBR · WEB AUDIO</div>
-    <div class="field">
-      <span>ВЫБОР ОРУЖИЯ (1 / 2)</span>
-      <div class="weaponPick">
-        <button id="pickP9" class="active">GLOCK-17 (9MM)</button>
-        <button id="pickAR">M4A1 CARBINE (5.56)</button>
-      </div>
-    </div>
-    <div class="grid2">
-      <div class="field">
-        <label>ГРАФИКА</label>
-        <select id="optQuality">
-          <option value="low">Низкая (FPS)</option>
-          <option value="med" selected>Средняя</option>
-          <option value="high">Высокая (Тени HD)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>УПРАВЛЕНИЕ</label>
-        <select id="optInput">
-          <option value="auto" selected>Авто (ПК / Телефон)</option>
-          <option value="pc">ПК (Клавиатура + Мышь)</option>
-          <option value="mobile">Телефон (Тач-кнопки)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>ЧУВСТВИТЕЛЬНОСТЬ: <span id="sensVal">1.0</span></label>
-        <input id="optSens" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
-      </div>
-      <div class="field">
-        <label>ГРОМКОСТЬ ЗВУКА: <span id="volVal">70%</span></label>
-        <input id="optVol" type="range" min="0" max="1" step="0.05" value="0.7" />
-      </div>
-    </div>
-    <div class="btnRow">
-      <button class="btn primary" id="btnStart">ИГРАТЬ</button>
-      <button class="btn" id="btnFullscreen">ПОЛНЫЙ ЭКРАН</button>
-    </div>
-    <div class="keysHint">
-      ПК: WASD движение · SHIFT бег · CTRL присед · SPACE прыжок · ЛКМ огонь · ПКМ прицел · R перезарядка · 1/2 смена оружия · ESC меню.<br>
-      Телефон: левый джойстик — движение, правая часть экрана — поворот камеры свайпами, кнопки справа — огонь/прицел/перезарядка/прыжок/присед.
-    </div>
+  <div class="row">
+    <label><span>Трение воздуха</span><span id="lblAir">0.996</span></label>
+    <input type="range" id="rngAir" min="0.95" max="1" step="0.001" value="0.996" />
   </div>
-</div>
-
-<!-- END / RESPAWN SCREEN -->
-<div class="screen" id="endScreen" style="display:none;">
-  <div class="panel" style="text-align:center;">
-    <h1 id="endTitle">SIGNAL LOST</h1>
-    <div class="sub" id="endSub">ПЕРСОНАЖ ВЫВЕДЕН ИЗ СТРОЯ</div>
-    <div class="btnRow">
-      <button class="btn primary" id="btnRestart">НАЧАТЬ ЗАНОВО</button>
-      <button class="btn" id="btnToMenu">В МЕНЮ</button>
-    </div>
+  <div class="row">
+    <label><span>Частота (substeps)</span><span id="lblSub">6</span></label>
+    <input type="range" id="rngSub" min="2" max="12" step="1" value="6" />
   </div>
+  <div class="row">
+    <label><span>Лимит частиц</span><span id="lblPart">220</span></label>
+    <input type="range" id="rngPart" min="40" max="600" step="20" value="220" />
+  </div>
+  <div class="row">
+    <label><span>Качество теней/сетки</span><span id="lblQual">Высокое</span></label>
+    <input type="range" id="rngQual" min="1" max="3" step="1" value="3" />
+  </div>
+  <button class="btn" style="width:100%;" id="btnClosePhysics">Закрыть</button>
 </div>
 
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
 (() => {
   "use strict";
 
-  // =========================================================================
-  // 1. AUDIO ENGINE (WEB AUDIO SYNTH)
-  // =========================================================================
-  let audioCtx = null;
-  let masterGain = null;
-  let volumeLevel = 0.7;
+  const canvas = document.getElementById("simCanvas");
+  const ctx = canvas.getContext("2d");
+  const hudInfo = document.getElementById("hudInfo");
 
-  function initAudio() {
-    if (audioCtx) {
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return
+  const TOOLS = [
+    { id: "move", label: "Перемещение" },
+    { id: "rotate", label: "Вращение" },
+    { id: "select", label: "Выделение" },
+    { id: "delete", label: "Удаление" },
+    { id: "freeze", label: "Заморозка" },
+    { id: "clone", label: "Клонирование" },
+    { id: "scale", label: "Размер" },
+    { id: "joint", label: "Соединить" },
+    { id: "unjoint", label: "Разъединить" },
+    { id: "mass", label: "Масса +" },
+    { id: "grav", label: "Гравитация" },
+    { id: "gun", label: "Снаряд/Выстрел" }
+  ];
+
+  const state = {
+    paused: false,
+    tool: "move",
+    gravity: 980,
+    airDamping: 0.996,
+    substeps: 6,
+    maxParticles: 220,
+    quality: 3,
+    camX: 0,
+    camY: -120,
+    zoom: 1,
+    nextId: 1,
+    bodies: [],
+    constraints: [],
+    particles: [],
+    selected: new Set(),
+    clipboard: null,
+    jointStart: null,
+    pointer: { active: false, wx: 0, wy: 0, target: null, mode: null, prevAngle: 0 },
+    pan: { active: false, lastX: 0, lastY: 0, pinchDist: 0, pinchMidX: 0, pinchMidY: 0 },
+    boxSelect: null,
+    fps: 60,
+    frameCount: 0,
+    fpsTimer: 0
+  };
+
+  function uid() { return state.nextId++; }
+
+  function createBody(opts) {
+    const b = {
+      id: uid(),
+      kind: opts.kind || "box",
+      name: opts.name || "Объект",
+      shape: opts.shape || "box",
+      x: opts.x || 0, y: opts.y || 0,
+      vx: 0, vy: 0,
+      w: opts.w || 40, h: opts.h || 40, r: opts.r || 20,
+      scale: opts.scale || 1,
+      angle: opts.angle || 0, va: 0,
+      density: opts.density || 1,
+      mass: opts.mass || 2, invMass: 0,
+      gravScale: opts.gravScale ?? 1,
+      friction: opts.friction ?? 0.72,
+      restitution: opts.restitution ?? 0.2,
+      color: opts.color || "#6f7b8a",
+      frozen: Boolean(opts.frozen),
+      breakable: Boolean(opts.breakable),
+      broken: false,
+      hp: opts.hp ?? 100, maxHp: opts.maxHp ?? 100,
+      charId: opts.charId || null,
+      partRole: opts.partRole || null,
+      flash: 0
+    };
+    recomputeMass(b);
+    state.bodies.push(b);
+    return b;
+  }
+
+  function recomputeMass(b) {
+    const area = b.shape === "circle" ? Math.PI * b.r * b.r : b.w * b.h;
+    b.mass = Math.max(0.25, (area / 900) * b.density * b.scale * b.scale);
+    b.invMass = b.frozen ? 0 : 1 / b.mass;
+  }
+
+  function addConstraint(a, b, type = "rod", length = null, stiffness = 0.85) {
+    const dist = length ?? Math.max(4, Math.hypot(b.x - a.x, b.y - a.y));
+    const c = { id: uid(), a: a.id, b: b.id, type, length: dist, baseLen: dist, stiffness, phase: 0, broken: false };
+    state.constraints.push(c);
+    return c;
+  }
+
+  function getBody(id) { return state.bodies.find(b => b.id === id) || null; }
+
+  function spawnHuman(x, y) {
+    const charId = uid();
+    const skin = "#d8b498", cloth = "#3a495c", dark = "#232a34", jointCol = "#8a2b2b";
+    const part = (role, name, ox, oy, w, h, color, mass = 1.6, hp = 100) =>
+      createBody({ kind: "human", name, charId, partRole: role, x: x + ox, y: y + oy, w, h, color, mass, hp, maxHp: hp, friction: 0.78, restitution: 0.12 });
+
+    const head = part("head", "Голова", 0, -76, 22, 24, skin, 1.2, 65);
+    const neck = part("neck", "Шея", 0, -58, 11, 10, skin, 0.6, 70);
+    const torso = part("torso", "Торс", 0, -34, 30, 40, cloth, 3.2, 140);
+    const pelvis = part("pelvis", "Таз", 0, -4, 28, 18, dark, 2.4, 120);
+    const lSh = part("l_shoulder", "Л. плечо", -22, -44, 12, 22, cloth, 1.0, 85);
+    const lEl = part("l_forearm", "Л. предплечье", -24, -20, 10, 22, skin, 0.8, 80);
+    const lHa = part("l_hand", "Л. кисть", -25, -2, 9, 10, jointCol, 0.4, 65);
+    const rSh = part("r_shoulder", "П. плечо", 22, -44, 12, 22, cloth, 1.0, 85);
+    const rEl = part("r_forearm", "П. предплечье", 24, -20, 10, 22, skin, 0.8, 80);
+    const rHa = part("r_hand", "П. кисть", 25, -2, 9, 10, jointCol, 0.4, 65);
+    const lTh = part("l_thigh", "Л. бедро", -10, 18, 13, 30, dark, 1.7, 105);
+    const lShn = part("l_shin", "Л. голень", -11, 48, 11, 28, dark, 1.2, 95);
+    const lFt = part("l_foot", "Л. ступня", -8, 67, 20, 9, jointCol, 0.7, 80);
+    const rTh = part("r_thigh", "П. бедро", 10, 18, 13, 30, dark, 1.7, 105);
+    const rShn = part("r_shin", "П. голень", 11, 48, 11, 28, dark, 1.2, 95);
+    const rFt = part("r_foot", "П. ступня", 13, 67, 20, 9, jointCol, 0.7, 80);
+
+    const link = (a, b) => addConstraint(a, b, "joint", null, 0.96);
+    link(head, neck); link(neck, torso); link(torso, pelvis);
+    link(torso, lSh); link(lSh, lEl); link(lEl, lHa);
+    link(torso, rSh); link(rSh, rEl); link(rEl, rHa);
+    link(pelvis, lTh); link(lTh, lShn); link(lShn, lFt);
+    link(pelvis, rTh); link(rTh, rShn); link(rShn, rFt);
+    return torso;
+  }
+
+  function spawnPreset(kind, x, y) {
+    if (kind === "human") return spawnHuman(x, y);
+    if (kind === "crate") return createBody({ kind, name: "Ящик", x, y, w: 46, h: 46, color: "#9b6b3b", density: 0.9, hp: 120 });
+    if (kind === "barrel") return createBody({ kind, name: "Бочка", x, y, w: 36, h: 52, color: "#b63b3b", density: 1.2, hp: 110 });
+    if (kind === "table") return createBody({ kind, name: "Стол", x, y, w: 96, h: 14, color: "#7a5432", density: 0.85, hp: 100 });
+    if (kind === "chair") return createBody({ kind, name: "Стул", x, y, w: 36, h: 38, color: "#68482c", density: 0.7, hp: 70 });
+    if (kind === "beam") return createBody({ kind, name: "Балка", x, y, w: 120, h: 16, color: "#586575", density: 2.2, hp: 300 });
+    if (kind === "glass") return createBody({ kind, name: "Стекло", x, y, w: 54, h: 10, color: "#7fd8ff", density: 0.8, breakable: true, hp: 25, restitution: 0.08 });
+    if (kind === "stone") return createBody({ kind, name: "Камень", x, y, shape: "circle", r: 24, color: "#6e7378", density: 2.6, hp: 400 });
+    if (kind === "ball") return createBody({ kind, name: "Шарик", x, y, shape: "circle", r: 18, color: "#e67e22", density: 1.0, restitution: 0.86, hp: 150 });
+    if (kind === "rope" || kind === "chain") {
+      let prev = createBody({ kind: "anchor", name: "Крепление", shape: "circle", r: 7, x, y: y - 90, color: "#9aa5b4", frozen: true });
+      for (let i = 0; i < 6; i++) {
+        const cur = createBody({ kind, name: kind === "rope" ? "Верёвка" : "Звено цепи", x, y: y - 70 + i * 18, w: kind === "chain" ? 12 : 8, h: 18, color: kind === "chain" ? "#8d99a6" : "#b89662", density: kind === "chain" ? 2.0 : 0.6 });
+        addConstraint(prev, cur, kind, 18, 0.92);
+        prev = cur;
+      }
+      return prev;
+    }
+    if (kind === "spring") {
+      const a = createBody({ kind: "anchor", name: "Опора", shape: "circle", r: 8, x, y: y - 70, color: "#4aa3ff", frozen: true });
+      const b = createBody({ kind: "crate", name: "Груз", x, y, w: 40, h: 40, color: "#9b6b3b", density: 1.2 });
+      addConstraint(a, b, "spring", 65, 0.22);
+      return b;
+    }
+    if (kind === "piston") {
+      const a = createBody({ kind: "beam", name: "База поршня", x, y: y - 50, w: 64, h: 16, color: "#4c5866", frozen: true });
+      const b = createBody({ kind: "beam", name: "Шток поршня", x, y: y + 10, w: 54, h: 16, color: "#e04848", density: 2.0 });
+      addConstraint(a, b, "piston", 62, 0.9);
+      return b;
+    }
+  }
+
+  function spawnParticles(x, y, color, count, speed = 220, life = 0.55) {
+    for (let i = 0; i < count; i++) {
+      if (state.particles.length >= state.maxParticles) state.particles.shift();
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.3 + Math.random() * 0.7) * speed;
+      state.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 60, r: 2 + Math.random() * 3.5, color, life, maxLife: life });
+    }
+  }
+
+  function applyDamage(b, dmg, ix = 0, iy = 0) {
+    if (b.frozen) return;
+    b.vx += ix * b.invMass; b.vy += iy * b.invMass;
+    b.hp -= dmg; b.flash = 0.14;
+    spawnParticles(b.x, b.y, b.kind === "human" ? "#9e1924" : (b.breakable ? "#bfefff" : "#f5b041"), b.kind === "human" ? 6 : 5, 210, 0.5);
+    if (b.breakable && b.hp <= 0 && !b.broken) {
+      b.broken = true;
+      spawnParticles(b.x, b.y, "#d6f6ff", 16, 260, 0.6);
+      state.bodies = state.bodies.filter(item => item.id !== b.id);
+      state.selected.delete(b.id);
+    }
+  }
+
+  const FLOOR_Y = 260;
+
+  function stepPhysics(dt) {
+    const subDt = dt / state.substeps;
+    for (let s = 0; s < state.substeps; s++) {
+      for (const b of state.bodies) {
+        if (b.flash > 0) b.flash = Math.max(0, b.flash - subDt);
+        if (b.frozen) { b.vx = b.vy = b.va = 0; continue; }
+        b.vy += state.gravity * b.gravScale * subDt;
+        b.vx *= Math.pow(state.airDamping, subDt * 60);
+        b.vy *= Math.pow(state.airDamping, subDt * 60);
+        b.va *= Math.pow(0.985, subDt * 60);
+        b.x += b.vx * subDt; b.y += b.vy * subDt; b.angle += b.va * subDt;
+        const halfH = b.shape === "circle" ? b.r : (b.h * b.scale) * 0.5;
+        if (b.y + halfH > FLOOR_Y) {
+          const impact = Math.abs(b.vy);
+          b.y = FLOOR_Y - halfH;
+          b.vy = impact > 40 ? -b.vy * b.restitution : 0;
+          b.vx *= Math.pow(b.friction, subDt * 60); b.va *= 0.85;
+          if (impact > 520 && (b.kind === "human" || b.breakable)) applyDamage(b, (impact - 520) * 0.06);
+        }
+      }
+
+      for (const c of state.constraints) {
+        if (c.broken) continue;
+        const a = getBody(c.a), b = getBody(c.b);
+        if (!a || !b) { c.broken = true; continue; }
+        const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 0.0001;
+        let targetLen = c.length;
+        if (c.type === "piston") { c.phase += subDt * 3.5; targetLen = c.baseLen + Math.sin(c.phase) * 24; }
+        const diff = (dist - targetLen) / dist, invSum = a.invMass + b.invMass;
+        if (invSum <= 0) continue;
+        const k = c.type === "spring" ? 0.08 : c.stiffness;
+        const corrX = dx * diff * k, corrY = dy * diff * k;
+        if (!a.frozen) { a.x += corrX * (a.invMass / invSum); a.y += corrY * (a.invMass / invSum); }
+        if (!b.frozen) { b.x -= corrX * (b.invMass / invSum); b.y -= corrY * (b.invMass / invSum); }
+      }
+
+      const bodies = state.bodies;
+      for (let i = 0; i < bodies.length; i++) {
+        const a = bodies[i];
+        for (let j = i + 1; j < bodies.length; j++) {
+          const b = bodies[j];
+          if (a.charId && a.charId === b.charId) continue;
+          const ra = a.shape === "circle" ? a.r : Math.max(a.w, a.h) * a.scale * 0.48;
+          const rb = b.shape === "circle" ? b.r : Math.max(b.w, b.h) * b.scale * 0.48;
+          const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 0.0001, minDist = ra + rb;
+          if (dist < minDist) {
+            const nx = dx / dist, ny = dy / dist, overlap = (minDist - dist) * 0.5, invSum = a.invMass + b.invMass;
+            if (invSum <= 0) continue;
+            if (!a.frozen) { a.x -= nx * overlap * (a.invMass / invSum); a.y -= ny * overlap * (a.invMass / invSum); }
+            if (!b.frozen) { b.x += nx * overlap * (b.invMass / invSum); b.y += ny * overlap * (b.invMass / invSum); }
+            const velAlongNormal = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (velAlongNormal < 0) {
+              const jImp = -(1 + Math.min(a.restitution, b.restitution)) * velAlongNormal / invSum;
+              if (!a.frozen) { a.vx -= jImp * nx * a.invMass; a.vy -= jImp * ny * a.invMass; }
+              if (!b.frozen) { b.vx += jImp * nx * b.invMass; b.vy += jImp * ny * b.invMass; }
+              const impact = Math.abs(velAlongNormal);
+              if (impact > 420) {
+                if (a.kind === "human" || a.breakable) applyDamage(a, impact * 0.045, -nx * impact * 0.3, -ny * impact * 0.3);
+                if (b.kind === "human" || b.breakable) applyDamage(b, impact * 0.045, nx * impact * 0.3, ny * impact * 0.3);
+              }
+            }
+          }
+        }
+      }
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt; p.vy += state.gravity * 0.35 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.y > FLOOR_Y) { p.y = FLOOR_Y; p.vy *= -0.4; }
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+  }
+
+  function screenToWorld(sx, sy) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (sx - rect.left - rect.width * 0.5) / state.zoom + state.camX, y: (sy - rect.top - rect.height * 0.5) / state.zoom + state.camY };
+  }
+
+  function hitTest(wx, wy) {
+    for (let i = state.bodies.length - 1; i >= 0; i--) {
+      const b = state.bodies[i];
+      if (b.shape === "circle") { if (Math.hypot(wx - b.x, wy - b.y) <= b.r * b.scale + 6) return b; }
+      else if (Math.abs(wx - b.x) <= b.w * b.scale * 0.5 + 4 && Math.abs(wy - b.y) <= b.h * b.scale * 0.5 + 4) return b;
+    }
+    return null;
+  }
+
+  function render() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, state.quality === 1 ? 1 : 2);
+    const w = Math.max(1, Math.floor(rect.width * dpr)), h = Math.max(1, Math.floor(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+    ctx.save(); ctx.scale(dpr, dpr);
+    ctx.fillStyle = "#0c0e11"; ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.translate(rect.width * 0.5, rect.height * 0.5); ctx.scale(state.zoom, state.zoom); ctx.translate(-state.camX, -state.camY);
+
+    const gridStep = state.quality >= 2 ? 32 : 64;
+    const left = state.camX - rect.width / state.zoom, right = state.camX + rect.width / state.zoom;
+    const top = state.camY - rect.height / state.zoom, bottom = state.camY + rect.height / state.zoom;
+    ctx.strokeStyle = "#171c23"; ctx.lineWidth = 1 / state.zoom; ctx.beginPath();
+    for (let x = Math.floor(left / gridStep) * gridStep; x <= right; x += gridStep) { ctx.moveTo(x, top); ctx.lineTo(x, bottom); }
+    for (let y = Math.floor(top / gridStep) * gridStep; y <= bottom; y += gridStep) { ctx.moveTo(left, y); ctx.lineTo(right, y); }
+    ctx.stroke();
+
+    ctx.fillStyle = "#1d232b"; ctx.fillRect(left - 500, FLOOR_Y, (right - left) + 1000, 400);
+    ctx.strokeStyle = "#394454"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(left - 500, FLOOR_Y); ctx.lineTo(right + 500, FLOOR_Y); ctx.stroke();
+
+    for (const c of state.constraints) {
+      if (c.broken) continue;
+      const a = getBody(c.a), b = getBody(c.b);
+      if (!a || !b) continue;
+      ctx.strokeStyle = c.type === "spring" ? "#4aa3ff" : (c.type === "piston" ? "#e04848" : "#8c98a8");
+      ctx.lineWidth = c.type === "joint" ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
+    for (const b of state.bodies) {
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.angle);
+      ctx.fillStyle = b.flash > 0 ? "#ff6b6b" : b.color;
+      ctx.strokeStyle = state.selected.has(b.id) ? "#4aa3ff" : (b.frozen ? "#7dd3fc" : "#0b0d10");
+      ctx.lineWidth = state.selected.has(b.id) ? 2.5 : 1.5;
+      if (b.shape === "circle") { ctx.beginPath(); ctx.arc(0, 0, b.r * b.scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      else { const bw = b.w * b.scale, bh = b.h * b.scale; ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh); ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh); }
+      if (b.kind === "human" && b.hp < b.maxHp) { ctx.fillStyle = "rgba(140,15,25,0.55)"; ctx.fillRect(-6, -6, 12, 12); }
+      ctx.restore();
+    }
+
+    for (const p of state.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (state.boxSelect) {
+      const s = state.boxSelect;
+      ctx.strokeStyle = "#4aa3ff"; ctx.fillStyle = "rgba(74,163,255,0.12)";
+      ctx.fillRect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0); ctx.strokeRect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
+    }
+    ctx.restore();
+    hudInfo.textContent = `FPS: ${state.fps} | Тел: ${state.bodies.length} | Связей: ${state.constraints.length} | Выбрано: ${state.selected.size} | Зум: ${state.zoom.toFixed(2)}x`;
+  }
+
+  function cloneBody(b, ox = 26, oy = -26) {
+    return createBody({
+      kind: b.kind, name: b.name, shape: b.shape, x: b.x + ox, y: b.y + oy,
+      w: b.w, h: b.h, r: b.r, scale: b.scale, angle: b.angle, density: b.density,
+      gravScale: b.gravScale, friction: b.friction, restitution: b.restitution,
+      color: b.color, frozen: b.frozen, breakable: b.breakable, hp: b.hp, maxHp: b.maxHp
+    });
+  }
+
+  function applyToolDown(wx, wy, shiftKey) {
+    const hit = hitTest(wx, wy), t = state.tool;
+    if (t === "move") {
+      if (hit) { if (!shiftKey && !state.selected.has(hit.id)) { state.selected.clear(); state.selected.add(hit.id); } state.pointer.target = hit; state.pointer.mode = "drag"; }
+      else { if (!shiftKey) state.selected.clear(); state.boxSelect = { x0: wx, y0: wy, x1: wx, y1: wy }; }
+    } else if (t === "rotate" && hit) { state.pointer.target = hit; state.pointer.mode = "rotate"; state.pointer.prevAngle = Math.atan2(wy - hit.y, wx - hit.x); }
+    else if (t === "select") { if (hit) { if (state.selected.has(hit.id)) state.selected.delete(hit.id); else state.selected.add(hit.id); } else state.boxSelect = { x0: wx, y0: wy, x1: wx, y1: wy }; }
+    else if (t === "delete" && hit) { state.bodies = state.bodies.filter(b => b.id !== hit.id); state.constraints = state.constraints.filter(c => c.a !== hit.id && c.b !== hit.id); state.selected.delete(hit.id); }
+    else if (t === "freeze" && hit) { hit.frozen = !hit.frozen; recomputeMass(hit); }
+    else if (t === "clone" && hit) { const c = cloneBody(hit); state.selected.clear(); state.selected.add(c.id); }
+    else if (t === "scale" && hit) { hit.scale = hit.scale >= 1.6 ? 0.7 : +(hit.scale + 0.25).toFixed(2); recomputeMass(hit); }
+    else if (t === "joint" && hit) { if (!state.jointStart) state.jointStart = hit.id; else if (state.jointStart !== hit.id) { const a = getBody(state.jointStart); if (a) addConstraint(a, hit, "rod"); state.jointStart = null; } }
+    else if (t === "unjoint" && hit) { state.constraints = state.constraints.filter(c => c.a !== hit.id && c.b !== hit.id); }
+    else if (t === "mass" && hit) { hit.density = hit.density >= 4 ? 0.8 : +(hit.density + 0.8).toFixed(2); recomputeMass(hit); }
+    else if (t === "grav" && hit) { hit.gravScale = hit.gravScale === 1 ? 0 : (hit.gravScale === 0 ? -0.4 : 1); }
+    else if (t === "gun") { spawnParticles(wx, wy, "#ffe082", 10, 260, 0.25); if (hit) applyDamage(hit, 42, (hit.x - wx) * 8, (hit.y - wy) * 8 - 180); }
+    updateSelectionPanel();
+  }
+
+  function applyToolMove(wx, wy) {
+    if (state.boxSelect) { state.boxSelect.x1 = wx; state.boxSelect.y1 = wy; return; }
+    const target = state.pointer.target; if (!target) return;
+    if (state.pointer.mode === "drag") {
+      const dx = wx - state.pointer.wx, dy = wy - state.pointer.wy;
+      const group = state.selected.has(target.id) ? [...state.selected].map(getBody).filter(Boolean) : [target];
+      for (const b of group) { b.x += dx; b.y += dy; b.vx = dx * 28; b.vy = dy * 28; }
+    } else if (state.pointer.mode === "rotate") {
+      const ang = Math.atan2(wy - target.y, wx - target.x);
+      target.angle += ang - state.pointer.prevAngle; state.pointer.prevAngle = ang;
+    }
+  }
+
+  function applyToolUp() {
+    if (state.boxSelect) {
+      const s = state.boxSelect, minX = Math.min(s.x0, s.x1), maxX = Math.max(s.x0, s.x1), minY = Math.min(s.y0, s.y1), maxY = Math.max(s.y0, s.y1);
+      for (const b of state.bodies) if (b.x >= minX && b.x <= maxX && b.y >= minY && b.y <= maxY) state.selected.add(b.id);
+      state.boxSelect = null; updateSelectionPanel();
+    }
+    state.pointer.target = null; state.pointer.mode = null;
+  }
+
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("mousedown", e => {
+    const w = screenToWorld(e.clientX, e.clientY); state.pointer.wx = w.x; state.pointer.wy = w.y;
+    if (e.button === 1 || e.button === 2) { state.pan.active = true; state.pan.lastX = e.clientX; state.pan.lastY = e.clientY; return; }
+    state.pointer.active = true; applyToolDown(w.x, w.y, e.shiftKey);
+  });
+  window.addEventListener("mousemove", e => {
+    const w = screenToWorld(e.clientX, e.clientY);
+    if (state.pan.active) { state.camX -= (e.clientX - state.pan.lastX) / state.zoom; state.camY -= (e.clientY - state.pan.lastY) / state.zoom; state.pan.lastX = e.clientX; state.pan.lastY = e.clientY; return; }
+    if (state.pointer.active) { applyToolMove(w.x, w.y); state.pointer.wx = w.x; state.pointer.wy = w.y; }
+  });
+  window.addEventListener("mouseup", () => { state.pan.active = false; state.pointer.active = false; applyToolUp(); });
+  canvas.addEventListener("wheel", e => { e.preventDefault(); state.zoom = Math.max(0.25, Math.min(3.5, state.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); }, { passive: false });
+
+  canvas.addEventListener("touchstart", e => {
+    e.preventDefault();
+    if (e.touches.length === 2) {
+      state.pointer.active = false; applyToolUp();
+      const [t0, t1] = e.touches; state.pan.active = true;
+      state.pan.pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      state.pan.pinchMidX = (t0.clientX + t1.clientX) * 0.5; state.pan.pinchMidY = (t0.clientY + t1.clientY) * 0.5; return;
+    }
+    const t = e.touches[0], w = screenToWorld(t.clientX, t.clientY);
+    state.pointer.active = true; state.pointer.wx = w.x; state.pointer.wy = w.y; applyToolDown(w.x, w.y, false);
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", e => {
+    e.preventDefault();
+    if (e.touches.length === 2) {
+      const [t0, t1] = e.touches, dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
+      const midX = (t0.clientX + t1.clientX) * 0.5, midY = (t0.clientY + t1.clientY) * 0.5;
+      state.camX -= (midX - state.pan.pinchMidX) / state.zoom; state.camY -= (midY - state.pan.pinchMidY) / state.zoom;
+      state.zoom = Math.max(0.25, Math.min(3.5, state.zoom * (dist / (state.pan.pinchDist || dist))));
+      state.pan.pinchDist = dist; state.pan.pinchMidX = midX; state.pan.pinchMidY = midY; return;
+    }
+    if (state.pointer.active && e.touches.length === 1) {
+      const t = e.touches[0], w = screenToWorld(t.clientX, t.clientY); applyToolMove(w.x, w.y); state.pointer.wx = w.x; state.pointer.wy = w.y;
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchend", () => { state.pan.active = false; state.pointer.active = false; applyToolUp(); });
+
+  const toolGrid = document.getElementById("toolGrid");
+  TOOLS.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "toolBtn" + (t.id === state.tool ? " active" : "");
+    btn.textContent = t.label;
+    btn.onclick = () => { state.tool = t.id; state.jointStart = null; toolGrid.querySelectorAll(".toolBtn").forEach(el => el.classList.remove("active")); btn.classList.add("active"); };
+    toolGrid.appendChild(btn);
+  });
+
+  document.querySelectorAll("[data-spawn]").forEach(btn => {
+    btn.onclick = () => {
+      const b = spawnPreset(btn.getAttribute("data-spawn"), state.camX + (Math.random() - 0.5) * 60, state.camY - 60);
+      if (b) { state.selected.clear(); state.selected.add(b.id); updateSelectionPanel(); }
+    };
+  });
+
+  function updateSelectionPanel() {
+    const box = document.getElementById("selectionInfo");
+    if (state.selected.size === 0) { box.textContent = "Ничего не выбрано"; return; }
+    const first = getBody([...state.selected][0]);
+    if (!first) { box.textContent = "Ничего не выбрано"; return; }
+    box.innerHTML = `Выбрано: <b>${state.selected.size}</b><br>Имя: ${first.name}<br>HP: ${Math.max(0, Math.round(first.hp))}/${first.maxHp}<br>Масса: ${first.mass.toFixed(2)} | Грав: ${first.gravScale}<br>Размер: ${first.scale}x | Статус: ${first.frozen ? "Заморожен" : "Активен"}`;
+  }
+
+  document.getElementById("btnPause").onclick = e => { state.paused = !state.paused; e.currentTarget.classList.toggle("active", state.paused); e.currentTarget.textContent = state.paused ? "Старт" : "Пауза"; };
+  document.getElementById("btnStep").onclick = () => stepPhysics(1 / 60);
+  document.getElementById("btnResetCam").onclick = () => { state.camX = 0; state.camY = -120; state.zoom = 1; };
+  document.getElementById("btnClear").onclick = () => { state.bodies = []; state.constraints = []; state.selected.clear(); updateSelectionPanel(); };
+
+  const physModal = document.getElementById("physicsModal");
+  document.getElementById("btnPhysicsModal").onclick = () => physModal.classList.toggle("open");
+  document.getElementById("btnClosePhysics").onclick = () => physModal.classList.remove("open");
+  document.getElementById("rngGrav").oninput = e => { state.gravity = +e.target.value; document.getElementById("lblGrav").textContent = state.gravity; };
+  document.getElementById("rngAir").oninput = e => { state.airDamping = +e.target.value; document.getElementById("lblAir").textContent = state.airDamping; };
+  document.getElementById("rngSub").oninput = e => { state.substeps = +e.target.value; document.getElementById("lblSub").textContent = state.substeps; };
+  document.getElementById("rngPart").oninput = e => { state.maxParticles = +e.target.value; document.getElementById("lblPart").textContent = state.maxParticles; };
+  document.getElementById("rngQual").oninput = e => { state.quality = +e.target.value; document.getElementById("lblQual").textContent = ["", "Низкое", "Среднее", "Высокое"][state.quality]; };
+
+  document.getElementById("btnCopy").onclick = () => { const items = [...state.selected].map(getBody).filter(Boolean); if (items.length) state.clipboard = items.map(b => ({ ...b })); };
+  document.getElementById("btnPaste").onclick = () => { if (!state.clipboard) return; state.selected.clear(); for (const raw of state.clipboard) state.selected.add(cloneBody(raw, 40, -40).id); updateSelectionPanel(); };
+  document.getElementById("btnFreezeSel").onclick = () => { for (const id of state.selected) { const b = getBody(id); if (b) { b.frozen = !b.frozen; recomputeMass(b); } } updateSelectionPanel(); };
+  document.getElementById("btnDeleteSel").onclick = () => { state.bodies = state.bodies.filter(b => !state.selected.has(b.id)); state.constraints = state.constraints.filter(c => !state.selected.has(c.a) && !state.selected.has(c.b)); state.selected.clear(); updateSelectionPanel(); };
+  document.getElementById("btnHealAll").onclick = () => { for (const b of state.bodies) { b.hp = b.maxHp; b.flash = 0; } updateSelectionPanel(); };
+  document.getElementById("btnUnlinkSel").onclick = () => { state.constraints = state.constraints.filter(c => !state.selected.has(c.a) && !state.selected.has(c.b)); };
+
+  const STORAGE_KEY = "ppg_2d_scene_v1";
+  document.getElementById("btnSaveScene").onclick = () => { localStorage.setItem(STORAGE_KEY, JSON.stringify({ bodies: state.bodies, constraints: state.constraints, nextId: state.nextId })); hudInfo.textContent = "Сцена сохранена в LocalStorage."; };
+  document.getElementById("btnLoadScene").onclick = () => {
+    const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
+    try { const data = JSON.parse(raw); state.bodies = data.bodies || []; state.constraints = data.constraints || []; state.nextId = data.nextId || (state.bodies.length + 10); state.selected.clear(); updateSelectionPanel(); } catch (_) {}
+  };
+
+  document.getElementById("btnToggleLeft").onclick = () => document.getElementById("leftPanel").classList.toggle("open");
+  document.getElementById("btnToggleRight").onclick = () => document.getElementById("rightPanel").classList.toggle("open");
+
+  window.addEventListener("keydown", e => {
+    if (e.code === "Space") { e.preventDefault(); document.getElementById("btnPause").click(); }
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyC") document.getElementById("btnCopy").click();
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyV") document.getElementById("btnPaste").click();
+    if (e.code === "Delete" || e.code === "Backspace") document.getElementById("btnDeleteSel").click();
+  });
+
+  spawnHuman(-80, 90);
+  spawnPreset("crate", 40, 120);
+  spawnPreset("barrel", 100, 110);
+  spawnPreset("table", -10, 190);
+  spawnPreset("ball", 150, 40);
+  spawnPreset("rope", 190, 60);
+  updateSelectionPanel();
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.033, (now - lastTime) / 1000); lastTime = now;
+    state.frameCount++; state.fpsTimer += dt;
+    if (state.fpsTimer >= 0.5) { state.fps = Math.round(state.frameCount / state.fpsTimer); state.frameCount = 0; state.fpsTimer = 0; }
+    if (!state.paused) stepPhysics(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
