@@ -1,1035 +1,277 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Night Shift — Bodycam Tactical 1v1</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>BODYCAM // NIGHT OPS</title>
 <style>
   :root {
-    --bg: #050608;
-    --panel: rgba(10, 12, 16, 0.9);
-    --border: rgba(255, 255, 255, 0.14);
-    --accent: #ef4444;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
+    --red: #ff2e3b;
+    --bg: rgba(8, 10, 12, 0.88);
+    --line: rgba(255, 255, 255, 0.14);
+    --text: #e9edf0;
+    --muted: #8b959e;
   }
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-  #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050607; color: var(--text); font-family: "Courier New", monospace; touch-action: none; }
+  #gameCanvas { display: block; width: 100%; height: 100%; }
 
-  /* Minimal Bodycam OSD (Date/Time + REC only, NO crosshair, NO ammo HUD) */
-  #bcOsd {
-    position: fixed; inset: 0; pointer-events: none; z-index: 20;
-    padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between;
+  /* BODYCAM OVERLAY */
+  #camOverlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.42) 82%, rgba(0,0,0,0.88) 100%);
+    box-shadow: inset 0 0 90px rgba(0,0,0,0.75);
   }
-  .bc-top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .bc-stamp {
-    background: rgba(0, 0, 0, 0.48); border: 1px solid rgba(255,255,255,0.12);
-    padding: 6px 10px; border-radius: 4px; font-size: 12px; letter-spacing: 0.8px;
-    text-shadow: 0 1px 3px #000; line-height: 1.35;
+  #camOverlay::before {
+    content: ""; position: absolute; inset: -10%; opacity: 0.085; pointer-events: none;
+    background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0, #000 1px, transparent 2px);
+    background-size: 6px 6px;
+    animation: grainShift 0.18s steps(2) infinite;
   }
-  .rec-dot {
-    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-    background: #ff1e38; box-shadow: 0 0 10px #ff1e38; margin-right: 7px;
-    animation: recBlink 1s steps(2, start) infinite;
+  #scanlines {
+    position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0.12;
+    background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.5) 3px);
   }
-  @keyframes recBlink { 0% { opacity: 1; } 50% { opacity: 0.15; } 100% { opacity: 1; } }
+  @keyframes grainShift {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(-1.5%, 1.2%); }
+    100% { transform: translate(1.2%, -1.5%); }
+  }
+  #damageFlash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 7; opacity: 0;
+    background: radial-gradient(circle at center, transparent 35%, rgba(190, 12, 22, 0.78) 100%);
+    transition: opacity 0.12s ease-out;
+  }
+  #hitMarker {
+    position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%) scale(0.8);
+    pointer-events: none; z-index: 8; opacity: 0; transition: opacity 0.08s;
+  }
+  #hitMarker::before, #hitMarker::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; background: #fff;
+  }
+  #hitMarker::before { transform: translate(-50%, -50%) rotate(45deg); }
+  #hitMarker::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  #hitMarker.head::before, #hitMarker.head::after { background: var(--red); }
 
-  /* Round Score Banner (briefly shown between rounds) */
-  #roundBanner {
-    position: fixed; inset: 0; z-index: 30; pointer-events: none;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.45); opacity: 0; transition: opacity 0.25s ease;
-    text-align: center;
+  /* HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+  .recBlock { position: absolute; top: 18px; left: 22px; font-size: 13px; letter-spacing: 1px; text-shadow: 0 1px 4px #000; line-height: 1.45; }
+  .recDot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--red); margin-right: 7px; animation: blink 1s infinite; box-shadow: 0 0 8px var(--red); }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+  .camMetaRight { position: absolute; top: 18px; right: 22px; text-align: right; font-size: 12px; color: #d5dce2; text-shadow: 0 1px 4px #000; line-height: 1.45; }
+  .statusBottom {
+    position: absolute; bottom: 20px; left: 22px; right: 22px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
   }
-  #roundBanner.show { opacity: 1; }
-  #roundTitle { font-size: 32px; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 2px 16px #000; }
-  #roundScore { font-size: 18px; color: var(--muted); margin-top: 8px; letter-spacing: 3px; }
+  .hudCard {
+    background: rgba(8,10,12,0.52); border: 1px solid rgba(255,255,255,0.16);
+    padding: 8px 12px; backdrop-filter: blur(4px); text-shadow: 0 1px 3px #000;
+  }
+  .hpBarWrap { width: 170px; height: 8px; background: rgba(255,255,255,0.12); margin-top: 5px; overflow: hidden; }
+  #hpBar { width: 100%; height: 100%; background: #e8ecef; transition: width 0.12s, background 0.2s; }
+  #crosshair {
+    position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: rgba(255,255,255,0.72);
+    box-shadow: 0 0 4px #000; pointer-events: none; z-index: 9; transition: opacity 0.12s;
+  }
+  .topActionBtns {
+    position: fixed; top: 56px; right: 20px; z-index: 15; display: none; gap: 8px;
+  }
+  .miniBtn {
+    pointer-events: auto; background: rgba(10,12,15,0.72); border: 1px solid var(--line);
+    color: var(--text); padding: 6px 10px; font-family: inherit; font-size: 11px; cursor: pointer;
+  }
+  .miniBtn:hover { border-color: #fff; }
 
-  /* Menu Overlay */
-  #menu {
-    position: fixed; inset: 0; z-index: 50;
-    display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(16, 18, 24, 0.72), rgba(3, 4, 6, 0.96));
-    backdrop-filter: blur(8px); padding: 16px;
+  /* MENUS */
+  .screen {
+    position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(14,17,21,0.78), rgba(5,6,7,0.94));
+    padding: 16px;
   }
-  #menu.hidden { display: none; }
-  .card {
-    width: min(460px, 100%); background: var(--panel); border: 1px solid var(--border);
-    border-top: 2px solid var(--accent); border-radius: 10px; padding: 24px;
-    display: flex; flex-direction: column; gap: 14px;
-    box-shadow: 0 24px 70px rgba(0,0,0,0.85);
+  .panel {
+    width: min(560px, 100%); background: var(--bg); border: 1px solid var(--line);
+    padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.65); max-height: 92vh; overflow-y: auto;
   }
-  .title { font-size: 26px; font-weight: 900; letter-spacing: 3px; text-align: center; }
-  .sub { font-size: 11px; color: var(--muted); text-align: center; letter-spacing: 2px; text-transform: uppercase; }
-  .row { display: flex; gap: 8px; }
+  h1 { font-size: 28px; letter-spacing: 3px; margin-bottom: 4px; }
+  .sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; letter-spacing: 1px; }
+  .btnRow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .btn {
-    flex: 1; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border);
-    background: #141720; color: var(--text); font-family: inherit; font-size: 12px;
-    font-weight: 800; letter-spacing: 1px; cursor: pointer; transition: 0.15s;
+    flex: 1 1 140px; padding: 11px 14px; background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid var(--line); font-family: inherit; font-size: 13px; letter-spacing: 1px;
+    cursor: pointer; transition: background 0.12s, border-color 0.12s;
   }
-  .btn:hover { border-color: var(--accent); background: #1e2230; }
-  .btn.primary { background: var(--accent); border-color: #fca5a5; color: #fff; }
-  .btn.active { border-color: #fff; background: #262b3b; }
-  input[type="text"] {
-    flex: 1; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border);
-    background: rgba(0,0,0,0.6); color: #fff; font-family: inherit; font-size: 13px;
-    letter-spacing: 2px; text-transform: uppercase; outline: none;
+  .btn:hover { background: rgba(255,255,255,0.14); border-color: #fff; }
+  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: bold; }
+  .btn.primary:hover { background: #ff4752; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+  .field select, .field input[type=range] {
+    width: 100%; background: #101316; color: var(--text); border: 1px solid var(--line); padding: 6px; font-family: inherit;
   }
-  .hint { font-size: 11px; color: var(--muted); line-height: 1.5; border-top: 1px solid var(--border); padding-top: 10px; }
-  #netStatus { font-size: 11px; color: #fbbf24; text-align: center; min-height: 16px; }
-  #fpsCounter { position: fixed; bottom: 16px; left: 22px; z-index: 21; font-size: 10px; color: rgba(255,255,255,0.45); pointer-events: none; }
+  .keysHint { margin-top: 14px; font-size: 11px; color: var(--muted); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 10px; }
+  .weaponPick { display: flex; gap: 8px; margin-top: 8px; }
+  .weaponPick button {
+    flex: 1; padding: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    color: var(--text); font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+  .weaponPick button.active { border-color: var(--red); background: rgba(255,46,59,0.18); }
 
-  /* Mobile Touch HUD (auto-visible on touch screens) */
-  #mobileHud {
-    position: fixed; inset: 0; z-index: 25; pointer-events: none; display: none;
-  }
-  #mobileHud.active { display: block; }
-  #joyBase {
-    position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: max(24px, env(safe-area-inset-bottom));
-    width: 118px; height: 118px; border-radius: 50%;
-    background: rgba(10, 12, 16, 0.42); border: 1.5px solid rgba(255, 255, 255, 0.28);
-    pointer-events: auto; touch-action: none;
+  /* MOBILE CONTROLS */
+  #mobileControls { position: fixed; inset: 0; z-index: 20; display: none; pointer-events: none; }
+  #joyZone {
+    position: absolute; left: 18px; bottom: 28px; width: 130px; height: 130px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.24);
+    pointer-events: auto;
   }
   #joyKnob {
-    position: absolute; left: 37px; top: 37px; width: 44px; height: 44px; border-radius: 50%;
-    background: rgba(239, 68, 68, 0.65); border: 1px solid rgba(255,255,255,0.45);
-    pointer-events: none;
+    position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: rgba(255,255,255,0.34); border: 1px solid rgba(255,255,255,0.5);
   }
-  .m-cluster {
-    position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
-    display: grid; grid-template-columns: repeat(2, 58px); gap: 10px; pointer-events: auto;
-    align-items: end; justify-items: center;
+  #lookZone { position: absolute; right: 0; top: 0; width: 55%; height: 100%; pointer-events: auto; }
+  .touchBtns {
+    position: absolute; right: 16px; bottom: 24px; display: grid;
+    grid-template-columns: repeat(3, 58px); gap: 8px; pointer-events: auto;
   }
-  .m-btn {
-    width: 56px; height: 56px; border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.28); background: rgba(10, 12, 16, 0.62);
-    color: #fff; font-family: inherit; font-size: 10px; font-weight: 800;
-    letter-spacing: 0.5px; cursor: pointer; touch-action: none;
-    display: flex; align-items: center; justify-content: center; text-align: center;
+  .tBtn {
+    height: 52px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(12,15,18,0.58); color: #fff; font-family: inherit; font-size: 11px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
   }
-  .m-btn:active, .m-btn.active { background: rgba(239, 68, 68, 0.78); border-color: #fff; }
-  .m-btn.fire {
-    width: 72px; height: 72px; grid-column: span 2; justify-self: end;
-    background: rgba(220, 38, 38, 0.75); border-color: #fca5a5; font-size: 11px;
+  .tBtn.fire { background: rgba(255,46,59,0.55); border-color: rgba(255,90,100,0.9); }
+  .tBtn.active { background: rgba(255,255,255,0.28); }
+  @media (max-width: 720px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .hpBarWrap { width: 120px; }
   }
-  #btnMobileMenu {
-    position: fixed; top: max(54px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left));
-    z-index: 26; pointer-events: auto; padding: 6px 10px; border-radius: 5px;
-    border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.52);
-    color: #fff; font-family: inherit; font-size: 10px; font-weight: 800;
-    display: none;
-  }
-  #btnMobileMenu.active { display: block; }
-  @media (orientation: landscape) and (max-height: 520px) {
-    #joyBase { width: 100px; height: 100px; bottom: 16px; }
-    #joyKnob { left: 29px; top: 29px; width: 42px; height: 42px; }
-    .m-btn { width: 48px; height: 48px; font-size: 9px; }
-    .m-btn.fire { width: 62px; height: 62px; }
-  }
-
 </style>
 </head>
 <body>
-
 <canvas id="gameCanvas"></canvas>
+<div id="camOverlay"></div>
+<div id="scanlines"></div>
+<div id="damageFlash"></div>
+<div id="crosshair"></div>
+<div id="hitMarker"></div>
 
-<!-- Bodycam OSD: strictly REC + Date/Time (no crosshair, no ammo HUD) -->
-<div id="bcOsd">
-  <div class="bc-top">
-    <div class="bc-stamp"><span class="rec-dot"></span>REC &nbsp; BODYCAM-04 // NIGHT SHIFT</div>
-    <div class="bc-stamp" id="bcDateTime">2026-12-24 23:45:00</div>
+<!-- HUD -->
+<div id="hud">
+  <div class="recBlock">
+    <div><span class="recDot"></span>REC <span id="recTime">00:00:00</span></div>
+    <div id="camStamp">AXON BODY 4 // 2026-12-25</div>
+    <div id="killsHud">TARGETS: 0 / 0</div>
   </div>
-</div>
-<div id="fpsCounter">60 FPS</div>
-
-<div id="roundBanner">
-  <div id="roundTitle">РАУНД 1</div>
-  <div id="roundScore">ВЫ 0 : 0 СОПЕРНИК</div>
-</div>
-
-<!-- Mobile Touch HUD -->
-<button id="btnMobileMenu">МЕНЮ</button>
-<div id="mobileHud">
-  <div id="joyBase"><div id="joyKnob"></div></div>
-  <div class="m-cluster">
-    <button class="m-btn" id="mAds">ПРИЦ</button>
-    <button class="m-btn" id="mReload">ПЕРЕЗ</button>
-    <button class="m-btn" id="mLight">СВЕТ</button>
-    <button class="m-btn" id="mWep">1/2</button>
-    <button class="m-btn" id="mSprint">БЕГ</button>
-    <button class="m-btn fire" id="mFire">ОГОНЬ</button>
+  <div class="camMetaRight">
+    <div>BAT 84% // 1080P 60FPS</div>
+    <div id="posHud">FLOOR 1</div>
+    <div id="stanceHud">STAND</div>
   </div>
-</div>
-
-<!-- Start / Pause Menu -->
-<div id="menu">
-  <div class="card">
-    <div>
-      <div class="title">NIGHT SHIFT</div>
-      <div class="sub">Tactical Bodycam • 1v1 • First to 5</div>
+  <div class="statusBottom">
+    <div class="hudCard">
+      <div style="font-size:11px;color:#b4bec7;">HEALTH <span id="hpVal" style="color:#fff;font-weight:bold;">100</span></div>
+      <div class="hpBarWrap"><div id="hpBar"></div></div>
     </div>
-
-    <div class="row">
-      <button class="btn primary" id="btnSolo">ТРЕНИРОВКА (БОТ)</button>
-    </div>
-
-    <div style="font-size:11px;color:var(--muted);letter-spacing:1px;">МУЛЬТИПЛЕЕР 1 НА 1 (PEERJS)</div>
-    <div class="row">
-      <button class="btn" id="btnHost">СОЗДАТЬ КОМНАТУ</button>
-    </div>
-    <div class="row">
-      <input type="text" id="inpRoom" maxlength="8" placeholder="КОД КОМНАТЫ">
-      <button class="btn" id="btnJoin">ВОЙТИ</button>
-    </div>
-    <div id="netStatus"></div>
-
-    <div style="font-size:11px;color:var(--muted);letter-spacing:1px;">КАЧЕСТВО ГРАФИКИ</div>
-    <div class="row" id="qualityRow">
-      <button class="btn" data-q="low">LOW</button>
-      <button class="btn active" data-q="med">MED</button>
-      <button class="btn" data-q="high">HIGH</button>
-    </div>
-
-    <div class="row">
-      <button class="btn" id="btnToggleMobileHud">МОБИЛЬНЫЕ КНОПКИ: АВТО</button>
-    </div>
-
-    <div class="hint">
-      <b>WASD</b> — шаг • <b>Shift</b> — бег • <b>ЛКМ</b> — огонь • <b>ПКМ</b> — прицел<br>
-      <b>R</b> — перезарядка • <b>F</b> — фонарик • <b>1 / 2</b> — пистолет / винтовка • <b>ESC</b> — меню
+    <div class="hudCard" style="text-align:right;">
+      <div id="weaponName" style="font-size:11px;color:#b4bec7;">GLOCK-17</div>
+      <div style="font-size:22px;font-weight:bold;"><span id="ammoMag">17</span><span style="font-size:13px;color:#99a4ae;"> / <span id="ammoRes">68</span></span></div>
+      <div id="reloadText" style="font-size:10px;color:#ff4752;height:12px;"></div>
     </div>
   </div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-
-<script type="module">
-import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-
-// =========================================================================
-// 1. BODYCAM SHADER (Fisheye + Chromatic Aberration + Grain + Motion Blur + Vignette + Exposure Flare)
-// =========================================================================
-const BodycamShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    uTime: { value: 0 },
-    uStrength: { value: 0.22 },
-    uChroma: { value: 0.0038 },
-    uGrain: { value: 0.055 },
-    uBlur: { value: 0.0 },
-    uExposure: { value: 1.08 },
-    uFlash: { value: 0.0 }
-  },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: `
-    uniform sampler2D tDiffuse;
-    uniform float uTime;
-    uniform float uStrength;
-    uniform float uChroma;
-    uniform float uGrain;
-    uniform float uBlur;
-    uniform float uExposure;
-    uniform float uFlash;
-    varying vec2 vUv;
-
-    float rand(vec2 co) {
-      return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    }
-
-    vec2 fisheye(vec2 uv, float k) {
-      vec2 p = uv * 2.0 - 1.0;
-      float r2 = dot(p, p);
-      p *= 1.0 + k * r2;
-      return p * 0.5 + 0.5;
-    }
-
-    void main() {
-      vec2 uv = fisheye(vUv, uStrength);
-      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-        return;
-      }
-
-      vec2 dir = uv - 0.5;
-      float dist = length(dir);
-      vec2 ca = dir * uChroma * (1.0 + dist * 2.2);
-
-      // Subtle radial/horizontal smear during fast turns & running
-      vec2 blurOff = dir * uBlur * 0.025;
-      vec3 col;
-      col.r = (texture2D(tDiffuse, uv + ca + blurOff).r + texture2D(tDiffuse, uv + ca - blurOff).r) * 0.5;
-      col.g = (texture2D(tDiffuse, uv + blurOff).g + texture2D(tDiffuse, uv - blurOff).g) * 0.5;
-      col.b = (texture2D(tDiffuse, uv - ca + blurOff).b + texture2D(tDiffuse, uv - ca - blurOff).b) * 0.5;
-
-      // Auto-exposure + muzzle flash flare
-      col *= (uExposure + uFlash * 0.65);
-      col += vec3(1.0, 0.85, 0.65) * uFlash * max(0.0, 1.0 - dist * 1.6) * 0.35;
-
-      // Film grain
-      float g = (rand(uv + fract(uTime * 1.7)) - 0.5) * uGrain;
-      col += g;
-
-      // Vignette (bodycam housing rim)
-      float vig = smoothstep(1.05, 0.42, dist * 1.35);
-      col *= mix(0.28, 1.0, vig);
-
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-    }
-  `
-};
-
-// =========================================================================
-// 2. THREE.JS RENDERER, SCENE, COMPOSER & QUALITY PROFILES
-// =========================================================================
-const canvas = document.getElementById('gameCanvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05070a);
-scene.fog = new THREE.FogExp2(0x06080c, 0.055);
-
-const camera = new THREE.PerspectiveCamera(96, window.innerWidth / window.innerHeight, 0.04, 90);
-camera.rotation.order = 'YXZ';
-scene.add(camera);
-
-const composer = new EffectComposer(renderer);
-const renderPass = new RenderPass(scene, camera);
-const bcPass = new ShaderPass(BodycamShader);
-composer.addPass(renderPass);
-composer.addPass(bcPass);
-
-let quality = 'med';
-function applyQuality(q) {
-  quality = q;
-  document.querySelectorAll('#qualityRow .btn').forEach(b => b.classList.toggle('active', b.dataset.q === q));
-  if (q === 'low') {
-    renderer.setPixelRatio(0.75);
-    renderer.shadowMap.enabled = false;
-    bcPass.uniforms.uGrain.value = 0.025;
-  } else if (q === 'med') {
-    renderer.setPixelRatio(1.0);
-    renderer.shadowMap.enabled = true;
-    bcPass.uniforms.uGrain.value = 0.055;
-  } else {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.shadowMap.enabled = true;
-    bcPass.uniforms.uGrain.value = 0.07;
-  }
-  const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h);
-  composer.setSize(w, h);
-}
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  applyQuality(quality);
-});
-applyQuality('med');
-
-// =========================================================================
-// 3. PROCEDURAL PBR TEXTURES (instant 60 FPS fallback + optional CC0-ready hook)
-// =========================================================================
-function makeConcreteTex(base = '#3a3e45', dark = '#24272c', repeat = 6) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 1600; i++) {
-    g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
-    g.fillRect(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 4, 3 + Math.random() * 4);
-  }
-  g.strokeStyle = dark; g.lineWidth = 2; g.strokeRect(0, 0, 256, 256);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(repeat, repeat);
-  return t;
-}
-
-const floorMat = new THREE.MeshStandardMaterial({ map: makeConcreteTex('#2c3036', '#181a1e', 10), roughness: 0.92, metalness: 0.08 });
-const wallMat  = new THREE.MeshStandardMaterial({ map: makeConcreteTex('#383c44', '#1f2228', 3),  roughness: 0.88, metalness: 0.05 });
-const crateMat = new THREE.MeshStandardMaterial({ map: makeConcreteTex('#5a432a', '#2e2012', 1),  roughness: 0.82, metalness: 0.1 });
-const metalMat = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.42, metalness: 0.78 });
-
-// =========================================================================
-// 4. WAREHOUSE MAP, COLLIDERS & LIGHTING (Dark zones + flickering ceiling lights)
-// =========================================================================
-const colliders = []; // { minX, maxX, minZ, maxZ, maxY }
-const worldMeshes = [];
-
-function addBox(x, y, z, w, h, d, mat, isSolid = true) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z);
-  m.castShadow = true; m.receiveShadow = true;
-  scene.add(m);
-  worldMeshes.push(m);
-  if (isSolid) {
-    colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, maxY: y + h / 2 });
-  }
-  return m;
-}
-
-// Floor & Ceiling (28m x 36m warehouse with corridors)
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 36), floorMat);
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const ceil = new THREE.Mesh(new THREE.PlaneGeometry(28, 36), new THREE.MeshStandardMaterial({ color: 0x16191e, roughness: 0.95 }));
-ceil.rotation.x = Math.PI / 2; ceil.position.y = 5.4; scene.add(ceil);
-
-// Perimeter walls
-addBox(0, 2.7, -18, 28, 5.4, 0.8, wallMat);
-addBox(0, 2.7,  18, 28, 5.4, 0.8, wallMat);
-addBox(-14, 2.7, 0, 0.8, 5.4, 36, wallMat);
-addBox( 14, 2.7, 0, 0.8, 5.4, 36, wallMat);
-
-// Interior corridors & rooms
-addBox(-6, 2.7, -8, 10, 5.4, 0.6, wallMat);
-addBox( 6, 2.7,  8, 10, 5.4, 0.6, wallMat);
-addBox(-6.5, 2.7, 4, 0.6, 5.4, 10, wallMat);
-addBox( 6.5, 2.7, -4, 0.6, 5.4, 10, wallMat);
-
-// Cover crates & metal racks
-addBox(0, 0.75, 0, 1.5, 1.5, 1.5, crateMat);
-addBox(-2.2, 0.6, -3.5, 1.2, 1.2, 1.2, crateMat);
-addBox( 2.4, 0.6,  3.5, 1.2, 1.2, 1.2, crateMat);
-addBox(-10, 1.2, -13, 2.2, 2.4, 1.2, metalMat);
-addBox( 10, 1.2,  13, 2.2, 2.4, 1.2, metalMat);
-addBox(  0, 0.7, -12, 2.8, 1.4, 1.2, crateMat);
-addBox(  0, 0.7,  12, 2.8, 1.4, 1.2, crateMat);
-
-// Dim ambient + flickering industrial overhead lights
-const ambient = new THREE.AmbientLight(0x1e2636, 0.24);
-scene.add(ambient);
-
-const flickerLights = [];
-[[-8, 4.9, -12], [0, 4.9, 0], [8, 4.9, 12]].forEach(([lx, ly, lz], i) => {
-  const pl = new THREE.PointLight(i === 1 ? 0xdbeafe : 0xffcfa3, i === 1 ? 1.8 : 1.1, 14, 1.8);
-  pl.position.set(lx, ly, lz);
-  scene.add(pl);
-  flickerLights.push({ light: pl, base: i === 1 ? 1.8 : 1.1, phase: i * 2.1 });
-});
-
-// Tactical Flashlight attached to camera
-const flashlight = new THREE.SpotLight(0xfff4df, 4.2, 26, Math.PI / 6.2, 0.52, 1.3);
-flashlight.castShadow = true;
-flashlight.shadow.mapSize.set(1024, 1024);
-flashlight.position.set(0.14, -0.1, -0.15);
-flashlight.target.position.set(0.05, -0.05, -8);
-camera.add(flashlight);
-camera.add(flashlight.target);
-let flashlightOn = true;
-
-// =========================================================================
-// 5. SPATIAL WEB AUDIO (Footsteps, Shots, Reload, Indoor Echo Reverb)
-// =========================================================================
-let actx = null, reverbNode = null;
-function initAudio() {
-  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  actx = new AC();
-
-  // Procedural warehouse impulse response for natural indoor echo
-  const len = Math.floor(actx.sampleRate * 1.15);
-  const ir = actx.createBuffer(2, len, actx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = ir.getChannelData(ch);
-    for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
-    }
-  }
-  reverbNode = actx.createConvolver();
-  reverbNode.buffer = ir;
-  const revGain = actx.createGain(); revGain.gain.value = 0.36;
-  reverbNode.connect(revGain); revGain.connect(actx.destination);
-}
-
-function playSound(type, worldPos = null) {
-  initAudio(); if (!actx) return;
-  const now = actx.currentTime;
-  const panner = actx.createPanner();
-  panner.panningModel = 'HRTF';
-  panner.distanceModel = 'inverse';
-  panner.refDistance = 2.0;
-  panner.maxDistance = 36;
-  if (worldPos) {
-    panner.positionX.value = worldPos.x;
-    panner.positionY.value = worldPos.y;
-    panner.positionZ.value = worldPos.z;
-  } else {
-    panner.positionX.value = camera.position.x;
-    panner.positionY.value = camera.position.y;
-    panner.positionZ.value = camera.position.z;
-  }
-  panner.connect(actx.destination);
-  if (reverbNode) panner.connect(reverbNode);
-
-  if (type === 'step') {
-    const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.05), actx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.25));
-    const src = actx.createBufferSource(); src.buffer = buf;
-    const g = actx.createGain(); g.gain.value = 0.16;
-    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 340;
-    src.connect(f); f.connect(g); g.connect(panner); src.start(now);
-  } else if (type === 'pistol' || type === 'rifle') {
-    const dur = type === 'rifle' ? 0.16 : 0.11;
-    const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.22));
-    const src = actx.createBufferSource(); src.buffer = buf;
-    const g = actx.createGain(); g.gain.value = type === 'rifle' ? 0.65 : 0.48;
-    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = type === 'rifle' ? 1100 : 1400;
-    src.connect(f); f.connect(g); g.connect(panner); src.start(now);
-
-    const osc = actx.createOscillator(); const og = actx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(type === 'rifle' ? 150 : 185, now);
-    osc.frequency.exponentialRampToValueAtTime(32, now + dur);
-    og.gain.setValueAtTime(0.42, now);
-    og.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(og); og.connect(panner); osc.start(now); osc.stop(now + dur);
-  } else if (type === 'empty') {
-    const osc = actx.createOscillator(); const g = actx.createGain();
-    osc.type = 'square'; osc.frequency.value = 720;
-    g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-    osc.connect(g); g.connect(panner); osc.start(now); osc.stop(now + 0.045);
-  } else if (type === 'reload') {
-    const osc = actx.createOscillator(); const g = actx.createGain();
-    osc.type = 'sine'; osc.frequency.setValueAtTime(420, now); osc.frequency.linearRampToValueAtTime(620, now + 0.14);
-    g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.connect(g); g.connect(panner); osc.start(now); osc.stop(now + 0.2);
-  }
-}
-
-// =========================================================================
-// 6. WEAPONS (Free-aim decoupled sway, recoil, ADS, reload — NO ammo HUD)
-// =========================================================================
-const weaponPivot = new THREE.Group();
-camera.add(weaponPivot);
-
-const gunLight = new THREE.PointLight(0xffcf70, 0, 8);
-gunLight.position.set(0, 0.08, -0.55);
-weaponPivot.add(gunLight);
-
-const WEAPONS = [
-  { id: 0, name: 'pistol', magSize: 12, rpm: 0.18, dmg: 17, recoilP: 0.065, recoilZ: 0.07, reloadT: 1.25, hipPos: new THREE.Vector3(0.19, -0.17, -0.34), adsPos: new THREE.Vector3(0, -0.105, -0.26) },
-  { id: 1, name: 'rifle',  magSize: 28, rpm: 0.10, dmg: 17, recoilP: 0.045, recoilZ: 0.06, reloadT: 1.75, hipPos: new THREE.Vector3(0.21, -0.18, -0.40), adsPos: new THREE.Vector3(0, -0.108, -0.29) }
-];
-
-const ammo = [12, 28];
-let curWep = 0, fireCd = 0, reloading = false, reloadTimer = 0;
-let swayX = 0, swayY = 0, recoilP = 0, recoilZ = 0, flashT = 0;
-
-function buildWeaponMesh(type) {
-  const g = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.35, metalness: 0.8 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0x525b66, roughness: 0.28, metalness: 0.9 });
-  if (type === 'pistol') {
-    const slide = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.042, 0.20), steel); slide.position.set(0, 0.06, -0.05); g.add(slide);
-    const grip  = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.11, 0.048), dark);  grip.position.set(0, -0.01, 0.02); grip.rotation.x = 0.22; g.add(grip);
-  } else {
-    const body   = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.075, 0.34), dark);  body.position.set(0, 0.05, -0.06); g.add(body);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 10), steel); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.06, -0.34); g.add(barrel);
-    const mag    = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.055), dark);  mag.position.set(0, -0.04, -0.11); mag.rotation.x = -0.18; g.add(mag);
-  }
-  return g;
-}
-const wepMeshes = [buildWeaponMesh('pistol'), buildWeaponMesh('rifle')];
-wepMeshes.forEach((m, i) => { m.visible = i === 0; weaponPivot.add(m); });
-
-function switchWeapon(idx) {
-  if (curWep === idx || reloading) return;
-  curWep = idx;
-  wepMeshes.forEach((m, i) => { m.visible = i === idx; });
-}
-
-// =========================================================================
-// 7. OPPONENT AVATAR (Bot in Solo / Remote Player in PeerJS 1v1)
-// =========================================================================
-function createEnemyAvatar() {
-  const grp = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.78 });
-  const vestMat = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.65 });
-  const headMat = new THREE.MeshStandardMaterial({ color: 0xd9b391, roughness: 0.55 });
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.24), vestMat); torso.position.y = 1.18; torso.castShadow = true; grp.add(torso);
-  const head  = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), headMat); head.position.y = 1.66; head.castShadow = true; grp.add(head);
-  const legL  = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.18), bodyMat); legL.position.set(-0.12, 0.44, 0); legL.castShadow = true; grp.add(legL);
-  const legR  = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.18), bodyMat); legR.position.set( 0.12, 0.44, 0); legR.castShadow = true; grp.add(legR);
-  grp.userData = { isEnemy: true };
-  torso.userData = { isEnemy: true, head: false };
-  head.userData  = { isEnemy: true, head: true };
-  legL.userData  = { isEnemy: true, head: false };
-  legR.userData  = { isEnemy: true, head: false };
-  scene.add(grp);
-  return { grp, torso, head, legL, legR };
-}
-const enemy = createEnemyAvatar();
-const enemyState = { pos: new THREE.Vector3(0, 0, -14), yaw: 0, hp: 100, alive: true, botDir: 1, botCd: 1.5 };
-
-// =========================================================================
-// 8. GAME STATE, ROUNDS (First to 5), PEERJS 1v1
-// =========================================================================
-const state = {
-  inMenu: true,
-  mode: 'solo', // solo | host | client
-  round: 1,
-  myScore: 0,
-  enScore: 0,
-  roundOver: false,
-  hp: 100,
-  pos: new THREE.Vector3(0, 0, 14),
-  yaw: 0,
-  pitch: 0,
-  ads: false,
-  walkPhase: 0,
-  stepTimer: 0
-};
-
-let peer = null, conn = null;
-const netStatus = document.getElementById('netStatus');
-
-function setBanner(title, duration = 2200) {
-  document.getElementById('roundTitle').textContent = title;
-  document.getElementById('roundScore').textContent = `ВЫ ${state.myScore} : ${state.enScore} СОПЕРНИК`;
-  const b = document.getElementById('roundBanner');
-  b.classList.add('show');
-  setTimeout(() => b.classList.remove('show'), duration);
-}
-
-function resetRound() {
-  state.roundOver = false;
-  state.hp = 100;
-  ammo[0] = WEAPONS[0].magSize;
-  ammo[1] = WEAPONS[1].magSize;
-  reloading = false;
-  enemyState.hp = 100;
-  enemyState.alive = true;
-  enemy.grp.visible = true;
-  enemy.grp.rotation.x = 0;
-
-  if (state.mode === 'client') {
-    state.pos.set(0, 0, -14); state.yaw = Math.PI;
-    enemyState.pos.set(0, 0, 14);
-  } else {
-    state.pos.set(0, 0, 14); state.yaw = 0;
-    enemyState.pos.set(0, 0, -14);
-  }
-  state.pitch = 0;
-  setBanner(state.myScore >= 5 ? 'ПОБЕДА В МАТЧЕ' : state.enScore >= 5 ? 'ПОРАЖЕНИЕ' : `РАУНД ${state.round}`, 1800);
-  if (state.myScore >= 5 || state.enScore >= 5) {
-    state.myScore = 0; state.enScore = 0; state.round = 1;
-  }
-}
-
-function onRoundEnd(iWon) {
-  if (state.roundOver) return;
-  state.roundOver = true;
-  if (iWon) state.myScore++; else state.enScore++;
-  state.round++;
-  enemy.grp.rotation.x = Math.PI * 0.48;
-  setBanner(iWon ? 'ВЫ ПОБЕДИЛИ В РАУНДЕ' : 'ВЫ ВЫВЕДЕНЫ ИЗ СТРОЯ', 2000);
-  setTimeout(() => resetRound(), 2300);
-}
-
-function setupPeerConn(c) {
-  conn = c;
-  conn.on('open', () => {
-    netStatus.textContent = 'Подключено! Запуск матча...';
-    startGame();
-  });
-  conn.on('data', (msg) => {
-    if (!msg) return;
-    if (msg.t === 'state') {
-      enemyState.pos.set(msg.x, msg.y, msg.z);
-      enemyState.yaw = msg.yaw;
-    } else if (msg.t === 'shot') {
-      playSound(msg.w === 0 ? 'pistol' : 'rifle', enemyState.pos);
-    } else if (msg.t === 'hit') {
-      state.hp -= msg.dmg;
-      if (state.hp <= 0 && !state.roundOver) {
-        conn.send({ t: 'dead' });
-        onRoundEnd(false);
-      }
-    } else if (msg.t === 'dead') {
-      onRoundEnd(true);
-    }
-  });
-}
-
-document.getElementById('btnHost').onclick = () => {
-  if (!window.Peer) { netStatus.textContent = 'PeerJS не загрузился'; return; }
-  const code = 'NS' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  document.getElementById('inpRoom').value = code;
-  netStatus.textContent = `Ожидание соперника... Код: ${code}`;
-  state.mode = 'host';
-  peer = new Peer(code);
-  peer.on('connection', setupPeerConn);
-  peer.on('error', e => { netStatus.textContent = 'Ошибка PeerJS: ' + e.type; });
-};
-
-document.getElementById('btnJoin').onclick = () => {
-  const code = document.getElementById('inpRoom').value.trim().toUpperCase();
-  if (!code || !window.Peer) return;
-  netStatus.textContent = `Подключение к ${code}...`;
-  state.mode = 'client';
-  peer = new Peer();
-  peer.on('open', () => setupPeerConn(peer.connect(code)));
-  peer.on('error', e => { netStatus.textContent = 'Ошибка подключения: ' + e.type; });
-};
-
-
-document.getElementById('btnToggleMobileHud').onclick = (e) => {
-  state.forceMobileHud = !state.forceMobileHud;
-  e.currentTarget.textContent = state.forceMobileHud ? 'МОБИЛЬНЫЕ КНОПКИ: ВКЛ' : 'МОБИЛЬНЫЕ КНОПКИ: АВТО';
-  e.currentTarget.classList.toggle('active', state.forceMobileHud);
-  syncMobileHud();
-};
-
-document.getElementById('btnSolo').onclick = () => {
-  state.mode = 'solo';
-  startGame();
-};
-document.querySelectorAll('#qualityRow .btn').forEach(b => b.onclick = () => applyQuality(b.dataset.q));
-
-function syncMobileHud() {
-  const show = (isTouch || state.forceMobileHud) && !state.inMenu;
-  document.getElementById('mobileHud').classList.toggle('active', show);
-  document.getElementById('btnMobileMenu').classList.toggle('active', show);
-}
-function startGame() {
-  initAudio();
-  state.inMenu = false;
-  document.getElementById('menu').classList.add('hidden');
-  resetRound();
-  syncMobileHud();
-  if (!isTouch) canvas.requestPointerLock?.();
-}
-
-// =========================================================================
-// 9. INPUTS (WASD, Mouse, PointerLock, Reload, Flashlight)
-// =========================================================================
-const keys = {};
-let mouseDown = false;
-window.addEventListener('keydown', (e) => {
-  keys[e.code] = true;
-  if (e.code === 'Escape' && !state.inMenu) {
-    state.inMenu = true;
-    document.getElementById('menu').classList.remove('hidden');
-    syncMobileHud();
-    document.exitPointerLock?.();
-  }
-  if (state.inMenu) return;
-  if (e.code === 'Digit1') switchWeapon(0);
-  if (e.code === 'Digit2') switchWeapon(1);
-  if (e.code === 'KeyF') { flashlightOn = !flashlightOn; flashlight.visible = flashlightOn; }
-  if (e.code === 'KeyR' && !reloading && ammo[curWep] < WEAPONS[curWep].magSize) {
-    reloading = true; reloadTimer = WEAPONS[curWep].reloadT;
-    playSound('reload');
-  }
-});
-window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-canvas.addEventListener('mousedown', (e) => {
-  if (state.inMenu) return;
-  initAudio();
-  if (document.pointerLockElement !== canvas) { canvas.requestPointerLock?.(); return; }
-  if (e.button === 0) mouseDown = true;
-  if (e.button === 2) state.ads = true;
-});
-window.addEventListener('mouseup', (e) => {
-  if (e.button === 0) mouseDown = false;
-  if (e.button === 2) state.ads = false;
-});
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-
-window.addEventListener('mousemove', (e) => {
-  if (state.inMenu || document.pointerLockElement !== canvas) return;
-  const sens = state.ads ? 0.0014 : 0.0024;
-  state.yaw -= e.movementX * sens;
-  state.pitch = Math.max(-1.3, Math.min(1.3, state.pitch - e.movementY * sens));
-  swayX = Math.max(-0.04, Math.min(0.04, swayX - e.movementX * 0.00025));
-  swayY = Math.max(-0.03, Math.min(0.03, swayY + e.movementY * 0.00022));
-  bcPass.uniforms.uBlur.value = Math.min(1.0, bcPass.uniforms.uBlur.value + Math.hypot(e.movementX, e.movementY) * 0.012);
-});
-
-const raycaster = new THREE.Raycaster();
-function tryFire() {
-  if (reloading || fireCd > 0 || state.roundOver) return;
-  const w = WEAPONS[curWep];
-  if (ammo[curWep] <= 0) {
-    playSound('empty'); fireCd = 0.25; return;
-  }
-  ammo[curWep]--;
-  fireCd = w.rpm;
-  recoilP = w.recoilP;
-  recoilZ = w.recoilZ;
-  flashT = 0.05;
-  gunLight.intensity = 3.5;
-  bcPass.uniforms.uFlash.value = 0.85;
-  playSound(w.name);
-  if (conn && conn.open) conn.send({ t: 'shot', w: curWep });
-
-  const dir = new THREE.Vector3();
-  camera.getWorldDirection(dir);
-  raycaster.set(camera.position, dir);
-  const hits = raycaster.intersectObjects([enemy.torso, enemy.head, enemy.legL, enemy.legR, ...worldMeshes], false);
-  if (hits.length && hits[0].object.userData.isEnemy) {
-    const isHead = !!hits[0].object.userData.head;
-    const dmg = isHead ? 100 : w.dmg; // 1 shot headshot, 6 shots body
-    if (state.mode === 'solo') {
-      enemyState.hp -= dmg;
-      if (enemyState.hp <= 0) onRoundEnd(true);
-    } else if (conn && conn.open) {
-      conn.send({ t: 'hit', dmg });
-    }
-  }
-}
-
-function canMoveTo(nx, nz) {
-  const r = 0.36;
-  for (const c of colliders) {
-    if (nx + r > c.minX && nx - r < c.maxX && nz + r > c.minZ && nz - r < c.maxZ) return false;
-  }
-  return true;
-}
-
-
-// Mobile Touch Controls (Joystick + Swipe Look + Action Buttons)
-const joy = { x: 0, y: 0, id: null };
-let mSprint = false, lookId = null, lookLast = { x: 0, y: 0 };
-const joyBase = document.getElementById('joyBase');
-const joyKnob = document.getElementById('joyKnob');
-
-function updJoy(t) {
-  const r = joyBase.getBoundingClientRect();
-  const dx = t.clientX - (r.left + r.width * 0.5);
-  const dy = t.clientY - (r.top + r.height * 0.5);
-  const d = Math.min(36, Math.hypot(dx, dy));
-  const a = Math.atan2(dy, dx);
-  joyKnob.style.transform = `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px)`;
-  joy.x = (Math.cos(a) * d) / 36;
-  joy.y = (Math.sin(a) * d) / 36;
-}
-joyBase.addEventListener('touchstart', e => {
-  initAudio(); joy.id = e.changedTouches[0].identifier; updJoy(e.changedTouches[0]);
-}, { passive: true });
-joyBase.addEventListener('touchmove', e => {
-  for (const t of e.changedTouches) if (t.identifier === joy.id) updJoy(t);
-}, { passive: true });
-const resetJoy = () => { joy.id = null; joy.x = 0; joy.y = 0; joyKnob.style.transform = 'translate(0,0)'; };
-joyBase.addEventListener('touchend', resetJoy);
-joyBase.addEventListener('touchcancel', resetJoy);
-
-canvas.addEventListener('touchstart', e => {
-  if (state.inMenu) return;
-  initAudio();
-  for (const t of e.changedTouches) {
-    if (lookId === null && t.clientX > window.innerWidth * 0.32) {
-      lookId = t.identifier; lookLast = { x: t.clientX, y: t.clientY };
-    }
-  }
-}, { passive: true });
-canvas.addEventListener('touchmove', e => {
-  if (state.inMenu) return;
-  for (const t of e.changedTouches) {
-    if (t.identifier === lookId) {
-      const dx = t.clientX - lookLast.x, dy = t.clientY - lookLast.y;
-      const sens = state.ads ? 0.0032 : 0.0052;
-      state.yaw -= dx * sens;
-      state.pitch = Math.max(-1.3, Math.min(1.3, state.pitch - dy * sens));
-      swayX = Math.max(-0.04, Math.min(0.04, swayX - dx * 0.00025));
-      swayY = Math.max(-0.03, Math.min(0.03, swayY + dy * 0.00022));
-      bcPass.uniforms.uBlur.value = Math.min(1.0, bcPass.uniforms.uBlur.value + Math.hypot(dx, dy) * 0.01);
-      lookLast = { x: t.clientX, y: t.clientY };
-    }
-  }
-}, { passive: true });
-canvas.addEventListener('touchend', e => {
-  for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
-});
-
-const mFire = document.getElementById('mFire');
-mFire.addEventListener('touchstart', e => { e.preventDefault(); initAudio(); mouseDown = true; }, { passive: false });
-mFire.addEventListener('touchend', () => { mouseDown = false; });
-mFire.addEventListener('touchcancel', () => { mouseDown = false; });
-
-document.getElementById('mAds').addEventListener('click', e => {
-  state.ads = !state.ads; e.currentTarget.classList.toggle('active', state.ads);
-});
-document.getElementById('mReload').addEventListener('click', () => {
-  if (!reloading && ammo[curWep] < WEAPONS[curWep].magSize) {
-    reloading = true; reloadTimer = WEAPONS[curWep].reloadT; playSound('reload');
-  }
-});
-document.getElementById('mLight').addEventListener('click', e => {
-  flashlightOn = !flashlightOn; flashlight.visible = flashlightOn;
-  e.currentTarget.classList.toggle('active', flashlightOn);
-});
-document.getElementById('mWep').addEventListener('click', () => switchWeapon(curWep === 0 ? 1 : 0));
-document.getElementById('mSprint').addEventListener('click', e => {
-  mSprint = !mSprint; e.currentTarget.classList.toggle('active', mSprint);
-});
-document.getElementById('btnMobileMenu').addEventListener('click', () => {
-  state.inMenu = true; mouseDown = false;
-  document.getElementById('menu').classList.remove('hidden');
-  syncMobileHud();
-});
-
-// =========================================================================
-// 10. MAIN LOOP (60 FPS Target)
-// =========================================================================
-let lastT = performance.now(), fpsF = 0, fpsT = performance.now(), netT = 0;
-
-function loop(now) {
-  requestAnimationFrame(loop);
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
-  lastT = now;
-
-  // Update bodycam clock & flickering lights
-  bcPass.uniforms.uTime.value = now * 0.001;
-  bcPass.uniforms.uBlur.value *= Math.exp(-10 * dt);
-  bcPass.uniforms.uFlash.value *= Math.exp(-18 * dt);
-  document.getElementById('bcDateTime').textContent = new Date().toISOString().replace('T', ' ').slice(0, 19);
-
-  for (const fl of flickerLights) {
-    const f = Math.sin(now * 0.008 + fl.phase) * Math.sin(now * 0.023 + fl.phase);
-    fl.light.intensity = fl.base + (f > 0.7 ? -0.6 : 0.15);
-  }
-
-  if (flashT > 0) {
-    flashT -= dt;
-    if (flashT <= 0) gunLight.intensity = 0;
-  }
-
-  if (!state.inMenu) {
-    // Player movement with collision sliding
-    const fwd = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
-    const rgt = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
-    const mv = new THREE.Vector3();
-    if (keys['KeyW']) mv.add(fwd);
-    if (keys['KeyS']) mv.sub(fwd);
-    if (keys['KeyD']) mv.add(rgt);
-    if (keys['KeyA']) mv.sub(rgt);
-    if (Math.hypot(joy.x, joy.y) > 0.08) {
-      mv.addScaledVector(rgt, joy.x);
-      mv.addScaledVector(fwd, -joy.y);
-    }
-    const sprinting = (!!keys['ShiftLeft'] || mSprint) && mv.lengthSq() > 0 && !state.ads;
-    const spd = sprinting ? 6.2 : (state.ads ? 2.1 : 3.6);
-
-    if (mv.lengthSq() > 0.001) {
-      mv.normalize();
-      const nx = state.pos.x + mv.x * spd * dt;
-      const nz = state.pos.z + mv.z * spd * dt;
-      if (canMoveTo(nx, state.pos.z)) state.pos.x = nx;
-      if (canMoveTo(state.pos.x, nz)) state.pos.z = nz;
-      state.walkPhase += dt * (sprinting ? 11.5 : 7.5);
-      state.stepTimer -= dt;
-      if (state.stepTimer <= 0) {
-        playSound('step');
-        state.stepTimer = sprinting ? 0.31 : 0.48;
-      }
-      if (sprinting) bcPass.uniforms.uBlur.value = Math.max(bcPass.uniforms.uBlur.value, 0.22);
-    }
-
-    // Bodycam shake + decoupled weapon sway & recoil
-    const bobX = mv.lengthSq() > 0 ? Math.sin(state.walkPhase * 0.5) * (sprinting ? 0.042 : 0.022) : 0;
-    const bobY = mv.lengthSq() > 0 ? Math.abs(Math.cos(state.walkPhase * 0.5)) * (sprinting ? 0.055 : 0.026) : 0;
-    camera.position.set(state.pos.x + bobX, 1.62 + bobY, state.pos.z);
-    camera.rotation.set(state.pitch + recoilP * 0.45, state.yaw, bobX * 0.35, 'YXZ');
-
-    const w = WEAPONS[curWep];
-    const tgtPos = state.ads ? w.adsPos : w.hipPos;
-    weaponPivot.position.lerp(new THREE.Vector3(tgtPos.x + swayX, tgtPos.y + swayY - (reloading ? 0.09 : 0), tgtPos.z + recoilZ), 0.22);
-    weaponPivot.rotation.set(recoilP * 1.4 - (reloading ? 0.35 : 0), swayX * 1.8, -swayX * 1.5);
-    swayX *= Math.exp(-9 * dt); swayY *= Math.exp(-9 * dt);
-    recoilP *= Math.exp(-14 * dt); recoilZ *= Math.exp(-14 * dt);
-
-    const tgtFov = state.ads ? 72 : (sprinting ? 102 : 96);
-    if (Math.abs(camera.fov - tgtFov) > 0.1) { camera.fov += (tgtFov - camera.fov) * 0.18; camera.updateProjectionMatrix(); }
-
-    if (reloading) {
-      reloadTimer -= dt;
-      if (reloadTimer <= 0) { reloading = false; ammo[curWep] = w.magSize; }
-    }
-    if (fireCd > 0) fireCd -= dt;
-    if (mouseDown) tryFire();
-
-    // Bot AI (in solo mode)
-    if (state.mode === 'solo' && !state.roundOver) {
-      enemyState.pos.x += enemyState.botDir * 1.8 * dt;
-      if (Math.abs(enemyState.pos.x) > 6.5) enemyState.botDir *= -1;
-      const toP = state.pos.clone().sub(enemyState.pos);
-      enemyState.yaw = Math.atan2(toP.x, toP.z);
-      enemyState.botCd -= dt;
-      if (enemyState.botCd <= 0 && toP.length() < 18) {
-        enemyState.botCd = 2.1;
-        playSound('rifle', enemyState.pos);
-        if (Math.random() < 0.22) {
-          state.hp -= 17;
-          if (state.hp <= 0) onRoundEnd(false);
-        }
-      }
-    }
-
-    // PeerJS 20Hz state sync
-    if (conn && conn.open) {
-      netT += dt;
-      if (netT >= 0.05) {
-        netT = 0;
-        conn.send({ t: 'state', x: state.pos.x, y: state.pos.y, z: state.pos.z, yaw: state.yaw });
-      }
-    }
-  } else {
-    const a = now * 0.0002;
-    camera.position.set(Math.sin(a) * 10, 2.8, Math.cos(a) * 10);
-    camera.lookAt(0, 1.4, 0);
-  }
-
-  enemy.grp.position.copy(enemyState.pos);
-  enemy.grp.rotation.y = enemyState.yaw;
-
-  // Update Audio Listener orientation
-  if (actx && actx.listener.positionX) {
-    actx.listener.positionX.value = camera.position.x;
-    actx.listener.positionY.value = camera.position.y;
-    actx.listener.positionZ.value = camera.position.z;
-  }
-
-  composer.render();
-
-  fpsF++;
-  if (now - fpsT >= 500) {
-    document.getElementById('fpsCounter').textContent = Math.round(fpsF * 1000 / (now - fpsT)) + ' FPS';
-    fpsF = 0; fpsT = now;
-  }
-}
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
+<div class="topActionBtns" id="topBtns">
+  <button class="miniBtn" id="btnFullscreenHud">FULLSCREEN</button>
+  <button class="miniBtn" id="btnPause">MENU</button>
+</div>
+
+<!-- MOBILE CONTROLS -->
+<div id="mobileControls">
+  <div id="lookZone"></div>
+  <div id="joyZone"><div id="joyKnob"></div></div>
+  <div class="touchBtns">
+    <button class="tBtn" id="tAim">AIM</button>
+    <button class="tBtn" id="tJump">JUMP</button>
+    <button class="tBtn" id="tReload">R</button>
+    <button class="tBtn" id="tCrouch">CTRL</button>
+    <button class="tBtn" id="tSwap">SWAP</button>
+    <button class="tBtn fire" id="tFire">FIRE</button>
+  </div>
+</div>
+
+<!-- MAIN MENU -->
+<div class="screen" id="menuScreen">
+  <div class="panel">
+    <h1>BODYCAM // OPS</h1>
+    <div class="sub">TACTICAL SINGLE-FILE FPS · PROCEDURAL PBR · WEB AUDIO</div>
+    <div class="field">
+      <span>ВЫБОР ОРУЖИЯ (1 / 2)</span>
+      <div class="weaponPick">
+        <button id="pickP9" class="active">GLOCK-17 (9MM)</button>
+        <button id="pickAR">M4A1 CARBINE (5.56)</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>ГРАФИКА</label>
+        <select id="optQuality">
+          <option value="low">Низкая (FPS)</option>
+          <option value="med" selected>Средняя</option>
+          <option value="high">Высокая (Тени HD)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>УПРАВЛЕНИЕ</label>
+        <select id="optInput">
+          <option value="auto" selected>Авто (ПК / Телефон)</option>
+          <option value="pc">ПК (Клавиатура + Мышь)</option>
+          <option value="mobile">Телефон (Тач-кнопки)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ЧУВСТВИТЕЛЬНОСТЬ: <span id="sensVal">1.0</span></label>
+        <input id="optSens" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
+      </div>
+      <div class="field">
+        <label>ГРОМКОСТЬ ЗВУКА: <span id="volVal">70%</span></label>
+        <input id="optVol" type="range" min="0" max="1" step="0.05" value="0.7" />
+      </div>
+    </div>
+    <div class="btnRow">
+      <button class="btn primary" id="btnStart">ИГРАТЬ</button>
+      <button class="btn" id="btnFullscreen">ПОЛНЫЙ ЭКРАН</button>
+    </div>
+    <div class="keysHint">
+      ПК: WASD движение · SHIFT бег · CTRL присед · SPACE прыжок · ЛКМ огонь · ПКМ прицел · R перезарядка · 1/2 смена оружия · ESC меню.<br>
+      Телефон: левый джойстик — движение, правая часть экрана — поворот камеры свайпами, кнопки справа — огонь/прицел/перезарядка/прыжок/присед.
+    </div>
+  </div>
+</div>
+
+<!-- END / RESPAWN SCREEN -->
+<div class="screen" id="endScreen" style="display:none;">
+  <div class="panel" style="text-align:center;">
+    <h1 id="endTitle">SIGNAL LOST</h1>
+    <div class="sub" id="endSub">ПЕРСОНАЖ ВЫВЕДЕН ИЗ СТРОЯ</div>
+    <div class="btnRow">
+      <button class="btn primary" id="btnRestart">НАЧАТЬ ЗАНОВО</button>
+      <button class="btn" id="btnToMenu">В МЕНЮ</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. AUDIO ENGINE (WEB AUDIO SYNTH)
+  // =========================================================================
+  let audioCtx = null;
+  let masterGain = null;
+  let volumeLevel = 0.7;
+
+  function initAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return
